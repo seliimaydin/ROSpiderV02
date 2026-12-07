@@ -123,7 +123,8 @@ class GolemStrategicPlanner(Node):
         self.get_logger().info(f"Süre: {computation_time_ms:.2f}ms | İncelenen Düğüm: {nodes_visited} | Planlanan Rota: {path_length_m:.2f}m")
 
         try:
-            file_name = 'algoritma_karsilastirma.csv'
+            user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
+            file_name = f'algoritma_karsilastirma_{user}.csv'
             file_exists = os.path.isfile(file_name)
             
             with open(file_name, 'a') as f:

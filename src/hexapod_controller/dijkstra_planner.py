@@ -121,7 +121,8 @@ class GolemDijkstraPlanner(Node):
             self.get_logger().warn("Rota hesaplanamadı! Hedef ulaşılamaz durumda veya önü kapalı olabilir.")
 
         try:
-            file_name = 'algoritma_karsilastirma.csv'
+            user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
+            file_name = f'algoritma_karsilastirma_{user}.csv'
             file_exists = os.path.isfile(file_name)
             with open(file_name, 'a') as f:
                 if not file_exists:

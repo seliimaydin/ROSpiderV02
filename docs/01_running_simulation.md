@@ -77,14 +77,23 @@ source ../../install/setup.bash
 python3 astar_planner.py
 ```
 
-> **Neden `hexapod_controller` klasörüne gidiyoruz?** Planner'lar sonuçları **bulunduğunuz klasördeki** `algoritma_karsilastirma.csv` dosyasına ekler. Bu klasörden çalıştırınca sonuçlar repo'daki mevcut dosyaya eklenir. Başka bir klasörden çalıştırırsanız orada yeni bir CSV dosyası oluşur.
+> **Neden `hexapod_controller` klasörüne gidiyoruz?** Planner'lar sonuçları **bulunduğunuz klasördeki** kişiye özel CSV dosyasına ekler. Bu klasörden çalıştırınca sonuçlar repo'daki dosyanıza eklenir. Başka bir klasörden çalıştırırsanız orada yeni bir CSV dosyası oluşur.
+
+### Sonuç dosyaları (kişiye özel CSV)
+
+Her kişi sonuçlarını kendi dosyasına yazar: `algoritma_karsilastirma_<kullanıcı>.csv`. Böylece iki kişi aynı dosyaya satır ekleyip git'te çakışma yaşamaz.
+
+* `<kullanıcı>` otomatik olarak Linux kullanıcı adınızdır (`echo $USER`). Örnek: `algoritma_karsilastirma_selim.csv`.
+* Farklı bir ad kullanmak isterseniz planner'ı çalıştırmadan önce şunu yazın: `export ROSPIDER_USER=omer`
+* Eski ortak sonuçlar `algoritma_karsilastirma.csv` dosyasında arşiv olarak durur. Planner'lar artık bu dosyaya yazmaz.
+* Başkasının CSV dosyasını düzenlemeyin, yalnızca kendi dosyanızı commit'leyin.
 
 ---
 
 ## Beklenen sonuç
 
 * Robot labirentte **(-3, -4)** noktasından başlar ve **(4, 4)** hedefine yürür.
-* Hedefe 0.4 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma.csv` dosyasına bir satır ekler.
+* Hedefe 0.4 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma_<kullanıcı>.csv` dosyasına bir satır ekler.
 
 ---
 
