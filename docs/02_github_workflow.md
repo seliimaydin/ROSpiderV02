@@ -24,15 +24,9 @@ git config user.name  "GitHub kullanıcı adınız"
 git config user.email "GitHub'a kayıtlı e-postanız"
 ```
 
+---
+
 Push yapabilmek için repo sahibinin sizi GitHub'da **Settings → Collaborators** kısmından eklemiş olması gerekir.
-
-### Repo sahibi için: `main`'i koruma altına alma
-
-GitHub'da **Settings → Branches → Add branch ruleset** (veya *Add rule*) yolunu izleyin:
-
-* Hedef dal: `main`
-* **Require a pull request before merging** seçeneğini açın.
-* Onay şartını 0 bırakabilirsiniz. Amaç, yanlışlıkla doğrudan `main`'e push yapılmasını engellemek.
 
 ---
 
