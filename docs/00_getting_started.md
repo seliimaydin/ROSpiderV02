@@ -22,7 +22,7 @@ sudo apt update && sudo apt install -y distrobox podman
 ### 2. Projeyi indirin ve ortamı kurun (bir kez, 30–60 dk)
 
 ```bash
-git clone https://github.com/omertozlu/ROSpiderV02.git
+git clone https://github.com/seliimaydin/ROSpiderV02.git
 cd ROSpiderV02
 ./scripts/setup_distrobox.sh
 ```
