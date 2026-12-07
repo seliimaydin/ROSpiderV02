@@ -1,8 +1,8 @@
 import rclpy
 from rclpy.node import Node
-from nav_msgs.msg import Odometry, Path
+from nav_msgs.msg import Odometry, Path, GridCells
+from geometry_msgs.msg import Twist, PoseStamped, Point
 from sensor_msgs.msg import LaserScan
-from geometry_msgs.msg import Twist, PoseStamped
 import math
 import numpy as np
 import heapq
@@ -10,7 +10,7 @@ import time
 import os
 
 class GolemDijkstraPlanner(Node):
-    def _init_(self):
+    def __init__(self):
         super().__init__('golem_dijkstra_planner')
         
         # Abonelikler
@@ -18,6 +18,7 @@ class GolemDijkstraPlanner(Node):
         self.scan_sub = self.create_subscription(LaserScan, '/scan', self.scan_cb, 10)
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.path_pub = self.create_publisher(Path, '/planned_path', 10)
+        self.explored_pub = self.create_publisher(GridCells, '/dijkstra_explored', 10)
 
         # Harita Ayarları
         self.res = 0.1
@@ -211,6 +212,29 @@ class GolemDijkstraPlanner(Node):
             nodes_visited += 1
 
             if current == goal:
+                # --- HESAPLANAN ALANI RVIZ'E BAS ---
+                cells_msg = GridCells()
+                cells_msg.header.frame_id = "base_link" # RViz Fixed Frame ile uyumlu
+                cells_msg.header.stamp = self.get_clock().now().to_msg()
+                cells_msg.cell_width = self.res
+                cells_msg.cell_height = self.res
+                
+                for node in close_set:
+                    p = Point()
+                    # Harita offset dönüşümü
+                    dx = ((node[0] * self.res) - self.offset) - self.pos[0]
+                    dy = ((node[1] * self.res) - self.offset) - self.pos[1]
+                    yaw = self.pos[2]
+                    
+                    # Robotun base_link eksenine göre rotasyon
+                    p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
+                    p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
+                    p.z = 0.0
+                    cells_msg.cells.append(p)
+                
+                self.explored_pub.publish(cells_msg)
+                # ----------------------------------
+
                 data = []
                 while current in came_from:
                     data.append(current)
@@ -255,5 +279,5 @@ def main(args=None):
         if rclpy.ok():
             rclpy.shutdown()
 
-if __name__ == '_main_':
+if __name__ == '__main__':
     main()

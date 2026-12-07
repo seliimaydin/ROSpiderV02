@@ -1,8 +1,8 @@
 import rclpy
 from rclpy.node import Node
-from nav_msgs.msg import Odometry, Path
+from nav_msgs.msg import Odometry, Path, GridCells
+from geometry_msgs.msg import Twist, PoseStamped, Point
 from sensor_msgs.msg import LaserScan
-from geometry_msgs.msg import Twist, PoseStamped
 import math
 import numpy as np
 import heapq
@@ -18,6 +18,8 @@ class GolemDStarLitePlanner(Node):
         self.scan_sub = self.create_subscription(LaserScan, '/scan', self.scan_cb, 10)
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.path_pub = self.create_publisher(Path, '/planned_path', 10)
+        # D* Lite'ın taradığı alanları RViz'e basacak kanal
+        self.explored_pub = self.create_publisher(GridCells, '/dstar_explored', 10)
 
         # Harita Ayarları
         self.res = 0.1
@@ -223,6 +225,28 @@ class GolemDStarLitePlanner(Node):
             
             # Başlangıç noktasına (robotun olduğu yere) ulaştığında arama biter.
             if current == start:
+                # --- D* LITE TARAMA ALANINI RVIZ'E BAS ---
+                cells_msg = GridCells()
+                cells_msg.header.frame_id = "base_link"
+                cells_msg.header.stamp = self.get_clock().now().to_msg()
+                cells_msg.cell_width = self.res
+                cells_msg.cell_height = self.res
+                
+                for node in close_set:
+                    p = Point()
+                    # Harita offset ve robot rotasyon dönüşümleri
+                    dx = ((node[0] * self.res) - self.offset) - self.pos[0]
+                    dy = ((node[1] * self.res) - self.offset) - self.pos[1]
+                    yaw = self.pos[2]
+                    
+                    p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
+                    p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
+                    p.z = 0.0
+                    cells_msg.cells.append(p)
+                
+                self.explored_pub.publish(cells_msg)
+                # ----------------------------------------
+
                 data = []
                 # Ağacı Baştan Sona doğru kurar
                 while current in came_from:
