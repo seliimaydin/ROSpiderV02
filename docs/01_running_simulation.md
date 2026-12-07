@@ -1,0 +1,131 @@
+# 🕷️ ROSpider: Simülasyonu Çalıştırma
+
+Bu rehber, robotu Gazebo'da başlatıp bir yol planlama algoritmasıyla yürütmeyi anlatır.
+
+> Kurulumu henüz yapmadıysanız önce [00_getting_started.md](00_getting_started.md) dosyasındaki adımları tamamlayın.
+
+---
+
+## Sistem nasıl çalışıyor
+
+Robotu yürütmek için **3 parçanın aynı anda** çalışması gerekir:
+
+```
+ planner (ör. astar_planner.py) ──/cmd_vel──► walker.py ──eklem komutları──► Gazebo (robot)
+        ▲                                                                         │
+        └──────────────────── /odom (konum) + /scan (lidar) ──────────────────────┘
+```
+
+| Parça | Görevi |
+|---|---|
+| **Gazebo** (`start_golem.sh`) | Labirent dünyasını ve robotu açar, eklem kontrolcülerini yükler, konum (`/odom`) ve lidar (`/scan`) verisi yayınlar. |
+| **`walker.py`** | `/cmd_vel` hız komutunu 18 bacak eklemi için açı komutlarına çevirir. **Bu çalışmazsa robot hareket etmez.** |
+| **Planner** | Konumu ve lidarı okur, hedefe giden yolu planlar, `/cmd_vel` ile "ileri git / dön" komutları gönderir. |
+
+Her parça ayrı bir terminalde çalışır.
+
+---
+
+## Her terminalde yapılacaklar
+
+Her yeni terminal boş başlar. Hangi parçayı çalıştıracak olursanız olun, önce şu adımlar yapılır:
+
+```bash
+distrobox enter rospider                          # 1. Humble'ın kurulu olduğu 22.04 ortamına gir
+cd ~/Desktop/rospider_25062026/ROSpiderV02        # 2. Proje klasörüne git (kendi yolunuzu yazın)
+source install/setup.bash                         # 3. Projenin derlenmiş paketlerini terminale tanıt
+```
+
+* **1. adım atlanırsa** ROS komutları bulunamaz, çünkü Humble yalnızca container içinde kurulu.
+* **3. adım atlanırsa** projenin paketleri (robot modeli, mesajlar vb.) bulunamaz.
+* Ubuntu 22.04'e doğrudan kurulum yaptıysanız 1. adımı atlayın.
+
+> Kodda değişiklik yaptıysanız (özellikle C++, xacro, launch veya config dosyalarında), çalıştırmadan önce container içinde `colcon build --symlink-install` ve ardından `source install/setup.bash` komutlarını çalıştırın. Python planner dosyaları doğrudan çalıştırıldığı için onlarda derleme gerekmez.
+
+---
+
+## Adım adım başlatma
+
+### Terminal 1: Gazebo
+
+```bash
+distrobox enter rospider
+cd ~/Desktop/rospider_25062026/ROSpiderV02
+source install/setup.bash
+./src/hexapod_controller/scripts/start_golem.sh
+```
+
+Gazebo penceresi açılıp labirent ve robot göründükten sonra, terminalde **"Kontrolcüler yükleniyor"** yazısının geçtiğini görün, sonra 2. terminale geçin.
+
+### Terminal 2: Yürüme (walker)
+
+```bash
+distrobox enter rospider
+cd ~/Desktop/rospider_25062026/ROSpiderV02
+source install/setup.bash
+python3 src/hexapod_controller/walker.py
+```
+
+Bu terminal çalışır durumda kalmalı. Planner komut gönderene kadar robot hareket etmez, bu normal.
+
+### Terminal 3: Planner
+
+```bash
+distrobox enter rospider
+cd ~/Desktop/rospider_25062026/ROSpiderV02/src/hexapod_controller
+source ../../install/setup.bash
+python3 astar_planner.py
+```
+
+> **Neden `hexapod_controller` klasörüne gidiyoruz?** Planner'lar sonuçları **bulunduğunuz klasördeki** `algoritma_karsilastirma.csv` dosyasına ekler. Bu klasörden çalıştırınca sonuçlar repo'daki mevcut dosyaya eklenir. Başka bir klasörden çalıştırırsanız orada yeni bir CSV dosyası oluşur.
+
+---
+
+## Beklenen sonuç
+
+* Robot labirentte **(-3, -4)** noktasından başlar ve **(4, 4)** hedefine yürür.
+* Hedefe 0.4 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma.csv` dosyasına bir satır ekler.
+
+---
+
+## Diğer algoritmalar
+
+Tüm planner'lar aynı şekilde çalışır. Terminal 3'te dosya adını değiştirmeniz yeterli. Gazebo'yu ve walker'ı yeniden başlatmanız gerekmez, ama robotu başlangıç noktasına döndürmek için Gazebo'yu yeniden başlatmanız gerekir (aşağıya bakın).
+
+| Dosya | Algoritma | CSV'ye yazar mı? |
+|---|---|---|
+| `astar_planner.py` | A* | ✅ |
+| `dijkstra_planner.py` | Dijkstra | ✅ |
+| `dlite_planner.py` | D* Lite | ✅ |
+| `rrtstar_planner.py` | RRT* | ✅ |
+| `odom_brute_force.py` | Basit yöntem | ❌ |
+
+**Hedefi değiştirmek için:** İlgili dosyada `self.target = (4.0, 4.0)` satırını değiştirin. Algoritmaları karşılaştıracaksanız hepsinde aynı hedefi kullanın.
+
+---
+
+## Durdurma ve yeniden başlatma
+
+* **Durdurma:** Her terminalde `Ctrl+C` yapın.
+* **Yeni bir deneme (robotu başa almak):** Terminal 1'de `Ctrl+C` yapıp `start_golem.sh`'yi tekrar çalıştırın. Betik açık kalan eski Gazebo süreçlerini kendisi kapatır. Ardından Terminal 2 ve 3'ü yeniden başlatın.
+* **Container'dan çıkmak:** `exit` yazın.
+
+---
+
+## ⚠️ Dikkat
+
+* **`hexapod_controller_node` (C++ düğümü) gerçek robotun servo motorları içindir.** Simülasyonda çalıştırmayın. `walker.py` ile aynı anda çalışırsa ikisi birbiriyle çakışır.
+* **İkiniz aynı Wi-Fi ağındaysanız**, birbirinizin simülasyonunu etkilememek için her terminalde farklı bir domain kullanın. Örneğin bir kişi `export ROS_DOMAIN_ID=11`, diğeri `export ROS_DOMAIN_ID=22`. Bunu `source` adımından sonra her terminalde yapın ya da `~/.bashrc` dosyasındaki container bloğuna ekleyin.
+
+---
+
+## 🛑 Hata giderme
+
+| Belirti | Olası sebep / çözüm |
+|---|---|
+| `ros2: command not found` | `distrobox enter rospider` yapılmamış. |
+| `Package 'hexapod_...' not found` | `source install/setup.bash` yapılmamış ya da proje derlenmemiş (`colcon build --symlink-install`). |
+| Robot yerinde duruyor | `walker.py` (Terminal 2) çalışmıyor. Container içinde `ros2 topic echo /cmd_vel` ile planner'ın komut gönderip göndermediğine bakın. |
+| Planner hiçbir şey yapmıyor | Gazebo tam açılmadan planner başlatılmış olabilir. Kontrol için `ros2 topic list` çıktısında `/odom` ve `/scan` görünmeli. |
+| `Robot spawn edilemedi` | Eski Gazebo süreci asılı kalmış olabilir. `pkill -9 gzserver; pkill -9 gzclient` komutunu çalıştırıp tekrar deneyin. |
+| Gazebo çok yavaş | Container içinde `glxinfo -B \| grep renderer` komutunun ekran kartını gösterdiğini kontrol edin ([00_getting_started.md](00_getting_started.md), hata giderme 5). |

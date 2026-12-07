@@ -9,7 +9,7 @@
 </joint>
 
 <link name="base_link">
-    <visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/body.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/body.stl" scale="0.001 0.001 0.001"/></geometry></visual>
     <collision><geometry><box size="0.25 0.15 0.06"/></geometry></collision>
     <inertial><mass value="1.0"/> <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.02"/></inertial>
 </link>
@@ -23,7 +23,7 @@
     </joint>
 
     <link name="coxa_${side}${position}">
-        <visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/coxa.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/coxa.stl" scale="0.001 0.001 0.001"/></geometry></visual>
         <collision><geometry><box size="0.05 0.05 0.05"/></geometry></collision>
         <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
     </link>
@@ -35,7 +35,7 @@
     </joint>
 
     <link name="femur_${side}${position}">
-        <visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/femur.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/femur.stl" scale="0.001 0.001 0.001"/></geometry></visual>
         <collision><geometry><box size="0.08 0.03 0.03"/></geometry></collision>
         <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
     </link>
@@ -47,7 +47,7 @@
     </joint>
 
     <link name="tibia_${side}${position}">
-        <visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/tibia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/tibia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
         <collision><origin xyz="0.05 0 0" rpy="0 0 0"/> <geometry><sphere radius="0.005"/></geometry> </collision>
         <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
     </link>
@@ -81,7 +81,7 @@
 
 <gazebo>
     <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
-        <parameters>/root/colcon_ws/src/hexapod_gazebo/config/phantomx_control.yaml</parameters>
+        <parameters>$(find hexapod_gazebo)/config/phantomx_control.yaml</parameters>
     </plugin>
 </gazebo>
 

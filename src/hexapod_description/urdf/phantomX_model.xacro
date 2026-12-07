@@ -16,7 +16,7 @@
 
 <link name="base_link">
 
-<visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/body.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+<visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/body.stl" scale="0.001 0.001 0.001"/></geometry></visual>
 
 <collision><geometry><box size="0.25 0.15 0.06"/></geometry></collision>
 
@@ -47,7 +47,7 @@
 
 <link name="coxa_${side}${position}">
 
-<visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/coxa.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+<visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/coxa.stl" scale="0.001 0.001 0.001"/></geometry></visual>
 
 <collision><geometry><box size="0.05 0.05 0.05"/></geometry></collision>
 
@@ -71,7 +71,7 @@
 
 <link name="femur_${side}${position}">
 
-<visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/femur.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+<visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/femur.stl" scale="0.001 0.001 0.001"/></geometry></visual>
 
 <collision><geometry><box size="0.08 0.03 0.03"/></geometry></collision>
 
@@ -95,7 +95,7 @@
 
 <link name="tibia_${side}${position}">
 
-<visual><geometry><mesh filename="file:///root/colcon_ws/src/hexapod_description/meshes/phantomX/tibia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+<visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/tibia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
 
 <collision>
 
@@ -145,6 +145,6 @@
 
 
 
-<gazebo><plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so"><parameters>/root/colcon_ws/src/hexapod_gazebo/config/phantomx_control.yaml</parameters></plugin></gazebo>
+<gazebo><plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so"><parameters>$(find hexapod_gazebo)/config/phantomx_control.yaml</parameters></plugin></gazebo>
 
 </robot>
