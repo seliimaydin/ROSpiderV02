@@ -1,0 +1,23 @@
+# hexapod_controller: Python planners + walker
+
+Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installed by CMake; run directly with `python3`. Edits need no rebuild.
+
+## walker.py (`HexapodAutonomousWalker`, node `autonomous_walker`)
+- 10 Hz timer, two-phase tripod gait; open-loop, ignores magnitude of cmd_vel (only sign/threshold: |ang.z|>0.1 → turn in place, else fwd/back; both <0.01 → no publish).
+- Output: 18 positions, per leg [coxa, femur, tibia], leg order MUST match `phantomx_control.yaml`: RF, LF, RM, LM, RR, LR. Changing joint order in yaml/xacro breaks the gait.
+
+## Planners (one class per file, all share the same skeleton)
+| file | class | algorithm |
+|---|---|---|
+| astar_planner.py | GolemStrategicPlanner | A* |
+| dijkstra_planner.py | GolemDijkstraPlanner | Dijkstra |
+| dlite_planner.py | GolemDStarLitePlanner | D* Lite |
+| rrtstar_planner.py | GolemRRTStarVisual (+TreeNode) | RRT* (also publishes tree) |
+| odom_brute_force.py | GolemMasterPlanner | reactive corridor check, no CSV |
+
+Shared skeleton (keep consistent across files when changing one):
+- Occupancy grid `res=0.1`, `width=200`, `offset=10.0` → world [-10,10] m; `world_to_grid`; obstacles from `scan_cb` with inflation; start cell neighborhood cleared before each plan.
+- `target = (4.0, 4.0)` hard-coded per file; compare algorithms only with identical targets.
+- `odom_cb` drives everything: integrates travelled distance, replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; goal tolerance 0.4 m → prints summary once).
+- Benchmark CSV is appended on EVERY `replan()` (not once per run): `algoritma_karsilastirma_<ROSPIDER_USER or USER>.csv`, relative to CWD, header `Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m`. Run planners from `src/hexapod_controller/` so the file lands in repo.
+- `algoritma_karsilastirma.csv` (no suffix) = frozen legacy archive; planners no longer write it.
