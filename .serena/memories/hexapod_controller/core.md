@@ -4,7 +4,8 @@ Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installe
 
 ## walker.py (`HexapodAutonomousWalker`, node `autonomous_walker`)
 - 10 Hz timer, two-phase tripod gait; open-loop, ignores magnitude of cmd_vel (only sign/threshold: |ang.z|>0.1 → turn in place, else fwd/back; both <0.01 → no publish).
-- Output: 18 positions, per leg [coxa, femur, tibia], leg order MUST match `phantomx_control.yaml`: RF, LF, RM, LM, RR, LR. Changing joint order in yaml/xacro breaks the gait.
+- Output: JointTrajectory with 18 named joints, per leg [coxa, femur, tibia], order RF, LF, RM, LM, RR, LR (same as `phantomx_control.yaml`).
+- Angles: femur + = down, tibia 0 = straight. Stance [±0.5, -0.33, 2.018] = body bottom 45 mm above ground, foot 65 mm out from coxa axis; lift raises femur to -0.68.
 
 ## Planners (one class per file, all share the same skeleton)
 | file | class | algorithm |

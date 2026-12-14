@@ -1,6 +1,12 @@
 <?xml version="1.0" ?>
 <sdf version="1.6">
   <world name="golem_final_maze_v2">
+    <!-- ODE "world" cozucusu: 370 g govdeye bagli 5 g'lik bacak parcalarini kararli cozer (varsayilan "quick" patliyor). -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <ode><solver><type>world</type></solver></ode>
+    </physics>
     <include><uri>model://sun</uri></include>
     <include><uri>model://ground_plane</uri></include>
 

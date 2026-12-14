@@ -1,56 +1,99 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro" name="Golem">
 
+<!-- Robotun rengi (yalnizca gorunum) -->
+<material name="lila"><color rgba="0.784 0.635 0.784 1"/></material>
+<xacro:macro name="lila_gazebo" params="link">
+    <gazebo reference="${link}"><visual><material><ambient>0.784 0.635 0.784 1</ambient><diffuse>0.784 0.635 0.784 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></gazebo>
+</xacro:macro>
+
 <link name="base_footprint"/>
 
 <joint name="base_joint" type="fixed">
     <parent link="base_footprint"/><child link="base_link"/>
-    <origin xyz="0 0 0.5" rpy="0 0 0"/>
+    <origin xyz="0 0 0.045" rpy="0 0 0"/>
 </joint>
 
+<!-- mwilmar Remix body for Hexapod (thingiverse 3130196, CC BY), olculer ve kutleler basilan robottan.
+     base_link = govde merkezi, z=0 govde alt yuzeyi. Kutle = 665 g toplamin bacak disinda kalani,
+     govde+kapak+ring 89.08 g, 6 coxa servosu (MG90S 13.4 g), elektronik/pil/vida 202.3 g (govde icinde kutu kabul edildi). -->
 <link name="base_link">
-    <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/body.stl" scale="0.001 0.001 0.001"/></geometry></visual>
-    <collision><geometry><box size="0.25 0.15 0.06"/></geometry></collision>
-    <inertial><mass value="1.0"/> <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.02"/></inertial>
+    <visual><origin xyz="-0.04902 0.00002 0" rpy="0 0 -1.5708"/><geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/hex_body_short_nu_fix.stl" scale="0.001 0.001 0.001"/></geometry><material name="lila"/></visual>
+    <visual><origin xyz="-0.10786 -0.00010 0.04701" rpy="3.14159 0 1.5708"/><geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/Hex_Cover_Short.stl" scale="0.001 0.001 0.001"/></geometry><material name="lila"/></visual>
+    <collision><origin xyz="0 0 0.0235" rpy="0 0 0"/><geometry><box size="0.128 0.084 0.047"/></geometry></collision>
+    <inertial><origin xyz="0 0 0.01606"/><mass value="0.37178"/><inertia ixx="4.916e-04" ixy="0" ixz="0" iyy="7.677e-04" iyz="0" izz="1.176e-03"/></inertial>
 </link>
 
-<xacro:macro name="leg" params="side position x y angle">
-    
+<!-- Bacak part A (sol) / B (sag). z = femur ekseninin govde alt yuzeyinden yuksekligi.
+     Kutleler coxa = parca + femur servosu, femur = parca, tibia = parca + shield + tibia servosu.
+     Eklem sinirlari MG90S (4.8 V) 1.8 kg.cm, 0.1 s/60 derece. Sonumleme = tork / bos hiz (0.176 / 10.47),
+     boylece servo en fazla 10.47 rad/s doner. Sonumleme kucuk kutleler icin kararli olsun diye ortuk (implicit). -->
+<xacro:lila_gazebo link="base_link"/>
+
+<xacro:macro name="leg" params="side position x y z angle part">
+    <xacro:lila_gazebo link="coxa_${side}${position}"/>
+    <xacro:lila_gazebo link="femur_${side}${position}"/>
+    <xacro:lila_gazebo link="tibia_${side}${position}"/>
+    <xacro:property name="s" value="${1 if part == 'A' else -1}"/>
+
     <joint name="coxa_joint_${side}${position}" type="revolute">
-        <parent link="base_link"/><child link="coxa_${side}${position}"/><origin xyz="${x} ${y} 0" rpy="0 0 ${angle}"/><axis xyz="0 0 1"/>
-        <limit lower="-1.57" upper="1.57" effort="200.0" velocity="2.0"/>
-        <dynamics damping="0.5" friction="0.2"/>
+        <parent link="base_link"/><child link="coxa_${side}${position}"/><origin xyz="${x} ${y} ${z}" rpy="0 0 ${angle}"/><axis xyz="0 0 1"/>
+        <limit lower="-1.5708" upper="1.5708" effort="0.176" velocity="10.47"/>
+        <dynamics damping="0.0168" friction="0.0"/>
     </joint>
 
     <link name="coxa_${side}${position}">
-        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/coxa.stl" scale="0.001 0.001 0.001"/></geometry></visual>
-        <collision><geometry><box size="0.05 0.05 0.05"/></geometry></collision>
-        <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
+        <visual>
+            <xacro:if value="${part == 'A'}"><origin xyz="0.07742 -0.05391 -0.01485" rpy="0 0 0"/></xacro:if>
+            <xacro:unless value="${part == 'A'}"><origin xyz="-0.04630 0.05389 -0.01485" rpy="0 0 3.14159"/></xacro:unless>
+            <geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/coxa_${part}.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="lila"/>
+        </visual>
+        <collision><origin xyz="0.0153 ${s*0.0044} 0.0042" rpy="0 0 0"/><geometry><box size="0.043 0.038 0.038"/></geometry></collision>
+        <inertial><origin xyz="0.02190 ${s*0.00288} 0.00015"/><mass value="0.02125"/><inertia ixx="2.98e-06" ixy="${s*-2.87e-07}" ixz="9.3e-08" iyy="2.53e-06" iyz="${s*1.22e-07}" izz="3.37e-06"/></inertial>
     </link>
 
     <joint name="femur_joint_${side}${position}" type="revolute">
-        <origin xyz="0.029 0 0" rpy="-1.5707 0 0"/><parent link="coxa_${side}${position}"/><child link="femur_${side}${position}"/><axis xyz="0 0 1"/>
-        <limit lower="-1.57" upper="1.57" effort="200.0" velocity="2.0"/>
-        <dynamics damping="0.5" friction="0.2"/>
+        <origin xyz="0.03049 0 0" rpy="-1.5708 0 0"/><parent link="coxa_${side}${position}"/><child link="femur_${side}${position}"/><axis xyz="0 0 1"/>
+        <limit lower="-1.5708" upper="1.5708" effort="0.176" velocity="10.47"/>
+        <dynamics damping="0.0168" friction="0.0"/>
     </joint>
 
     <link name="femur_${side}${position}">
-        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/femur.stl" scale="0.001 0.001 0.001"/></geometry></visual>
-        <collision><geometry><box size="0.08 0.03 0.03"/></geometry></collision>
-        <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
+        <visual>
+            <xacro:if value="${part == 'A'}"><origin xyz="0.11307 0.01568 -0.06067" rpy="1.5708 0 0"/></xacro:if>
+            <xacro:unless value="${part == 'A'}"><origin xyz="-0.06770 0.01568 0.06067" rpy="-1.5708 0 3.14159"/></xacro:unless>
+            <geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/femur_${part}.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="lila"/>
+        </visual>
+        <collision><origin xyz="0.0227 0.0058 ${s*0.0044}" rpy="0 0 0"/><geometry><box size="0.054 0.020 0.029"/></geometry></collision>
+        <inertial><origin xyz="0.02268 0.00621 ${s*0.00440}"/><mass value="0.00499"/><inertia ixx="5.58e-07" ixy="0" ixz="${s*1.655e-07}" iyy="9.68e-07" iyz="0" izz="6.77e-07"/></inertial>
     </link>
 
     <joint name="tibia_joint_${side}${position}" type="revolute">
-        <origin xyz="0.082 0 0" rpy="0 0 0"/><parent link="femur_${side}${position}"/><child link="tibia_${side}${position}"/><axis xyz="0 0 1"/>
-        <limit lower="-1.57" upper="1.57" effort="200.0" velocity="2.0"/>
-        <dynamics damping="0.5" friction="0.2"/>
+        <origin xyz="0.04539 0 0" rpy="0 0 0"/><parent link="femur_${side}${position}"/><child link="tibia_${side}${position}"/><axis xyz="0 0 1"/>
+        <limit lower="0" upper="3.1416" effort="0.176" velocity="10.47"/>
+        <dynamics damping="0.0168" friction="0.0"/>
     </joint>
 
     <link name="tibia_${side}${position}">
-        <visual><geometry><mesh filename="file://$(find hexapod_description)/meshes/phantomX/tibia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
-        <collision><origin xyz="0.05 0 0" rpy="0 0 0"/> <geometry><sphere radius="0.005"/></geometry> </collision>
-        <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
+        <visual>
+            <origin xyz="0.06014 -0.00503 ${0.01702 if part == 'A' else 0.00918}" rpy="-1.81677 1.5708 0"/>
+            <geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/tibia_${part}.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="lila"/>
+        </visual>
+        <visual>
+            <origin xyz="0.07281 -0.00400 0.13530" rpy="1.5708 -1.5708 0"/>
+            <geometry><mesh filename="file://$(find hexapod_description)/meshes/mwilmar/shield.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="lila"/>
+        </visual>
+        <collision><origin xyz="0.0691 0 0" rpy="0 0 0"/><geometry><sphere radius="0.004"/></geometry></collision>
+        <inertial><origin xyz="0.01168 -0.00350 ${s*0.00309}"/><mass value="0.02263"/><inertia ixx="3.04e-06" ixy="8.44e-07" ixz="${s*3.11e-07}" iyy="7.56e-06" iyz="${s*-1.84e-07}" izz="6.81e-06"/></inertial>
     </link>
+
+    <gazebo reference="coxa_joint_${side}${position}"><implicitSpringDamper>1</implicitSpringDamper></gazebo>
+    <gazebo reference="femur_joint_${side}${position}"><implicitSpringDamper>1</implicitSpringDamper></gazebo>
+    <gazebo reference="tibia_joint_${side}${position}"><implicitSpringDamper>1</implicitSpringDamper></gazebo>
 
     <gazebo reference="tibia_${side}${position}">
         <mu1>2.0</mu1><mu2>2.0</mu2>
@@ -61,22 +104,23 @@
     </gazebo>
 </xacro:macro>
 
-<xacro:leg side="R" position="F" x="0.124" y="-0.10" angle="-0.785"/>
-<xacro:leg side="R" position="M" x="0.0" y="-0.13" angle="-1.57"/>
-<xacro:leg side="R" position="R" x="-0.124" y="-0.10" angle="-2.35"/>
-<xacro:leg side="L" position="F" x="0.124" y="0.10" angle="0.785"/>
-<xacro:leg side="L" position="M" x="0.0" y="0.13" angle="1.57"/>
-<xacro:leg side="L" position="R" x="-0.124" y="0.10" angle="2.35"/>
+<xacro:leg side="R" position="F" x="0.07137" y="-0.04680" z="0.01299" angle="-0.7854" part="B"/>
+<xacro:leg side="R" position="M" x="0.0" y="-0.05497" z="0.01289" angle="-1.5708" part="B"/>
+<xacro:leg side="R" position="R" x="-0.07137" y="-0.04680" z="0.01299" angle="-2.3562" part="B"/>
+<xacro:leg side="L" position="F" x="0.07137" y="0.04680" z="0.01299" angle="0.7854" part="A"/>
+<xacro:leg side="L" position="M" x="0.0" y="0.05497" z="0.01289" angle="1.5708" part="A"/>
+<xacro:leg side="L" position="R" x="-0.07137" y="0.04680" z="0.01299" angle="2.3562" part="A"/>
 
 <ros2_control name="GazeboSystem" type="system">
     <hardware><plugin>gazebo_ros2_control/GazeboSystem</plugin></hardware>
-    <xacro:macro name="j" params="n"><joint name="${n}"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint></xacro:macro>
-    <xacro:j n="coxa_joint_RF"/><xacro:j n="femur_joint_RF"/><xacro:j n="tibia_joint_RF"/>
-    <xacro:j n="coxa_joint_LF"/><xacro:j n="femur_joint_LF"/><xacro:j n="tibia_joint_LF"/>
-    <xacro:j n="coxa_joint_RM"/><xacro:j n="femur_joint_RM"/><xacro:j n="tibia_joint_RM"/>
-    <xacro:j n="coxa_joint_LM"/><xacro:j n="femur_joint_LM"/><xacro:j n="tibia_joint_LM"/>
-    <xacro:j n="coxa_joint_RR"/><xacro:j n="femur_joint_RR"/><xacro:j n="tibia_joint_RR"/>
-    <xacro:j n="coxa_joint_LR"/><xacro:j n="femur_joint_LR"/><xacro:j n="tibia_joint_LR"/>
+    <!-- Servo gibi tork komutu. Baslangic pozu ayakta durus (femur 19 derece yukari, diz ic acisi 65 derece). -->
+    <xacro:macro name="j" params="n init"><joint name="${n}"><command_interface name="effort"/><state_interface name="position"><param name="initial_value">${init}</param></state_interface><state_interface name="velocity"/></joint></xacro:macro>
+    <xacro:j n="coxa_joint_RF" init="0.0"/><xacro:j n="femur_joint_RF" init="-0.33"/><xacro:j n="tibia_joint_RF" init="2.018"/>
+    <xacro:j n="coxa_joint_LF" init="0.0"/><xacro:j n="femur_joint_LF" init="-0.33"/><xacro:j n="tibia_joint_LF" init="2.018"/>
+    <xacro:j n="coxa_joint_RM" init="0.0"/><xacro:j n="femur_joint_RM" init="-0.33"/><xacro:j n="tibia_joint_RM" init="2.018"/>
+    <xacro:j n="coxa_joint_LM" init="0.0"/><xacro:j n="femur_joint_LM" init="-0.33"/><xacro:j n="tibia_joint_LM" init="2.018"/>
+    <xacro:j n="coxa_joint_RR" init="0.0"/><xacro:j n="femur_joint_RR" init="-0.33"/><xacro:j n="tibia_joint_RR" init="2.018"/>
+    <xacro:j n="coxa_joint_LR" init="0.0"/><xacro:j n="femur_joint_LR" init="-0.33"/><xacro:j n="tibia_joint_LR" init="2.018"/>
 </ros2_control>
 
 <gazebo>
@@ -85,13 +129,14 @@
     </plugin>
 </gazebo>
 
+<!-- Gercek robotta lidar yok. Planner /scan istedigi icin yalnizca simulasyonda var, kutlesiz sayilacak kadar hafif
+     ve gorunmez. Govdenin 0.4 m ustunde, boylece yururken yalpalayan robotun isinlari yere carpmaz (duvarlar 0.5 m). -->
 <link name="lidar_link">
-    <inertial><mass value="0.05"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
-    <visual><geometry><cylinder radius="0.05" length="0.04"/></geometry></visual>
+    <inertial><mass value="0.001"/><inertia ixx="1e-07" ixy="0" ixz="0" iyy="1e-07" iyz="0" izz="1e-07"/></inertial>
 </link>
 
 <joint name="lidar_joint" type="fixed">
-    <parent link="base_link"/><child link="lidar_link"/><origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <parent link="base_link"/><child link="lidar_link"/><origin xyz="0 0 0.4" rpy="0 0 0"/>
 </joint>
 
 <gazebo reference="lidar_link">
