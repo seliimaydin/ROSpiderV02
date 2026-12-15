@@ -1,81 +1,61 @@
+"""ROS shell around gait_core: /cmd_vel in, joint trajectories out, at 50 Hz.
+
+In simulation this node stands in for the gait that will run on the robot's
+microcontroller, so it does only what that firmware will do: read the latest
+velocity command, stop when commands stop coming, and step the gait at a fixed rate.
+Gait parameters are ROS parameters, e.g.:
+    python3 walker.py --ros-args -p period:=1.0 -p step_height:=0.025
+"""
 import rclpy
 from rclpy.node import Node
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from builtin_interfaces.msg import Duration
 from geometry_msgs.msg import Twist
 
+import gait_core
+
+RATE_HZ = 50
+CMD_TIMEOUT_S = 0.3  # no /cmd_vel for this long -> treat as stop
+
 
 class HexapodAutonomousWalker(Node):
 
     def __init__(self):
         super().__init__('autonomous_walker')
+        self.params = {k: self.declare_parameter(k, v).value
+                       for k, v in gait_core.DEFAULT_PARAMS.items()}
+        self.gait = gait_core.new_gait_state(self.params)
+        self.cmd = (0.0, 0.0, 0.0)
+        self.last_cmd_time = None
 
+        # Joint order of phantomx_control.yaml: RF, LF, RM, LM, RR, LR; coxa, femur, tibia per leg
+        self.joint_names = [f'{j}_joint_{leg}' for leg in gait_core.LEG_NAMES
+                            for j in ('coxa', 'femur', 'tibia')]
         self.publisher_ = self.create_publisher(
-            JointTrajectory,
-            '/hexapod_joint_group_controller/joint_trajectory',
-            10
-        )
-        # Sıra phantomx_control.yaml ile aynı: RF, LF, RM, LM, RR, LR; her bacakta coxa, femur, tibia
-        self.joint_names = [f'{j}_joint_{leg}' for leg in ['RF', 'LF', 'RM', 'LM', 'RR', 'LR']
-                            for j in ['coxa', 'femur', 'tibia']]
+            JointTrajectory, '/hexapod_joint_group_controller/joint_trajectory', 10)
+        self.create_subscription(Twist, '/cmd_vel', self.cmd_vel_callback, 10)
+        self.create_timer(1.0 / RATE_HZ, self.tick)
 
-        self.subscription = self.create_subscription(
-            Twist,
-            '/cmd_vel',
-            self.cmd_vel_callback,
-            10
-        )
-
-        # Zamanlayıcı (0.1 saniye)
-        self.timer = self.create_timer(0.1, self.walk_cycle)
-
-        self.phase = 0
-        self.linear_x = 0.0
-        self.angular_z = 0.0
+        v_max, w_max = gait_core.max_speeds(self.params)
+        self.get_logger().info(
+            f'Gait {self.params}; top speed {v_max:.3f} m/s, {w_max:.2f} rad/s')
 
     def cmd_vel_callback(self, msg):
-        self.linear_x = msg.linear.x
-        self.angular_z = msg.angular.z
+        self.cmd = (msg.linear.x, msg.linear.y, msg.angular.z)
+        self.last_cmd_time = self.get_clock().now()
 
-    def walk_cycle(self):
-        # Hareket yoksa dur
-        if abs(self.linear_x) < 0.01 and abs(self.angular_z) < 0.01:
-            return
+    def tick(self):
+        cmd = self.cmd
+        if self.last_cmd_time is None or \
+                (self.get_clock().now() - self.last_cmd_time).nanoseconds > CMD_TIMEOUT_S * 1e9:
+            cmd = (0.0, 0.0, 0.0)
+
+        angles = gait_core.gait_step(self.gait, *cmd, 1.0 / RATE_HZ, self.params)
 
         msg = JointTrajectory()
         msg.joint_names = self.joint_names
-        fwd_val = 0.5  # Dönüş ve ileri gitme miktarı
-
-        # --- DÜZELTİLMİŞ DÖNÜŞ VE İLERİ MANTIĞI ---
-        if abs(self.angular_z) > 0.1:
-            # Sola dönüş (Pozitif z): Sağlar ileri (+), Sollar geri (-)
-            # Sağa dönüş (Negatif z): Sağlar geri (-), Sollar ileri (+)
-            fwd_R = fwd_val if self.angular_z > 0 else -fwd_val
-            fwd_L = -fwd_val if self.angular_z > 0 else fwd_val
-        else:
-            # Normal İleri/Geri
-            fwd_R = fwd_val if self.linear_x > 0 else -fwd_val
-            fwd_L = fwd_val if self.linear_x > 0 else -fwd_val
-
-        # Bacak açıları [coxa, femur, tibia]; femur + = aşağı, tibia 0 = düz.
-        # Basış: gövde altı yerden 45 mm, ayak coxa ekseninin 65 mm dışında (femur 19° yukarı).
-        # Kaldırma: femur 0.35 rad daha yukarı, ayak ~13 mm kalkar.
-        lift_R = [fwd_R, -0.68, 2.018]
-        push_R = [-fwd_R, -0.33, 2.018]
-        lift_L = [-fwd_L, -0.68, 2.018]
-        push_L = [fwd_L, -0.33, 2.018]
-
-        # Tripod Gait Fazları
-        if self.phase == 0:
-            positions = lift_R + push_L + push_R + lift_L + lift_R + push_L
-            self.phase = 1
-        else:
-            positions = push_R + lift_L + lift_R + push_L + push_R + lift_L
-            self.phase = 0
-
-        # Servolar hedefe bir yürüyüş adımı (0.1 s) içinde ulaşacak şekilde
-        msg.points = [JointTrajectoryPoint(positions=positions, time_from_start=Duration(nanosec=100_000_000))]
-
+        msg.points = [JointTrajectoryPoint(
+            positions=angles, time_from_start=Duration(nanosec=int(1e9 / RATE_HZ)))]
         self.publisher_.publish(msg)
 
 

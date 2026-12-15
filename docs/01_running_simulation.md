@@ -68,6 +68,35 @@ python3 src/hexapod_controller/walker.py
 
 Bu terminal çalışır durumda kalmalı. Planner komut gönderene kadar robot hareket etmez, bu normal.
 
+#### Yürüyüş nasıl çalışıyor
+
+Yürüyüş iki dosyadan oluşur:
+
+* **`gait_core.py`**: Yürüyüşün kendisi. Ters kinematik (ayak ucunu istenen noktaya götüren servo açıları) ve tripod yürüyüş (üç ayak yerde gövdeyi iterken diğer üçü ~2 cm kalkıp öne taşınır). İçinde ROS yok. Robottaki mikrodenetleyici yazılımı bu dosyadan C/C++'a çevrilecek; bu yüzden sade tutulur (yalnızca `math`, numpy ve sınıf yok). Bacak ölçüleri basılan robottan ölçülmüştür.
+* **`walker.py`**: ROS ile `gait_core` arasındaki aracı. `/cmd_vel` komutunu okur, saniyede 50 kez `gait_core`'dan 18 eklem açısını alıp Gazebo'ya gönderir. 0,3 saniye komut gelmezse robot durur. Gerçek robotta bu işi mikrodenetleyici yapacak.
+
+Yürüyüş parametreleri komut satırından değiştirilebilir:
+
+| Parametre | Varsayılan | Denenecek aralık | Anlamı |
+|---|---|---|---|
+| `step_length` | 0.03 m | 0.02–0.04 | Bir adımda ayağın gittiği en uzun mesafe |
+| `step_height` | 0.02 m | 0.015–0.025 | Ayağın kalkma yüksekliği |
+| `period` | 0.8 s | 0.6–1.2 | Bir tam yürüyüş çevrimi |
+| `body_height` | 0.045 m | | Gövde altının yerden yüksekliği |
+| `foot_reach` | 0.065 m | | Ayağın coxa ekseninden yatay uzaklığı |
+
+```bash
+python3 src/hexapod_controller/walker.py --ros-args -p period:=1.0 -p step_height:=0.025
+```
+
+Varsayılan değerlerle robot en fazla **0,075 m/s** ileri gider ve **0,50 rad/s** döner. Planner'ın gönderdiği daha büyük komutlar bu sınıra indirilir. Açılışta walker bu değerleri terminale yazar.
+
+`gait_core.py` değişirse Gazebo açmadan testleri çalıştırın (birkaç saniye sürer):
+
+```bash
+python3 -m pytest src/hexapod_controller/test
+```
+
 ### Terminal 3: Planner
 
 ```bash
