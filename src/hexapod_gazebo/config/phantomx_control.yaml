@@ -6,10 +6,17 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
 
     hexapod_joint_group_controller:
-      type: position_controllers/JointGroupPositionController
+      type: joint_trajectory_controller/JointTrajectoryController
 
+# Eklemler gercek servo gibi surulur: PID tork uretir, Gazebo onu URDF'deki
+# effort sinirina (MG90S 0.176 N.m) keser. walker.py /joint_trajectory'ye yayinlar.
 hexapod_joint_group_controller:
   ros__parameters:
+    command_interfaces: [effort]
+    state_interfaces: [position, velocity]
+    constraints:
+      stopped_velocity_tolerance: 0.0
+      goal_time: 0.0
     joints:
       - coxa_joint_RF
       - femur_joint_RF
@@ -29,28 +36,22 @@ hexapod_joint_group_controller:
       - coxa_joint_LR
       - femur_joint_LR
       - tibia_joint_LR
-    
-    interface_name: position
-
-    # GÜNCELLENMİŞ "TOK" AYARLAR
-    # Velocity 2.0'a düştüğü için P'yi artırıp robotu dikleştirdik.
-    # D'yi artırıp yalpalamayı kestik.
     gains:
-      coxa_joint_RF: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_RF: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_RF: {p: 250.0, i: 0.1, d: 15.0}
-      coxa_joint_LF: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_LF: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_LF: {p: 250.0, i: 0.1, d: 15.0}
-      coxa_joint_RM: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_RM: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_RM: {p: 250.0, i: 0.1, d: 15.0}
-      coxa_joint_LM: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_LM: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_LM: {p: 250.0, i: 0.1, d: 15.0}
-      coxa_joint_RR: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_RR: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_RR: {p: 250.0, i: 0.1, d: 15.0}
-      coxa_joint_LR: {p: 250.0, i: 0.1, d: 15.0}
-      femur_joint_LR: {p: 250.0, i: 0.1, d: 15.0}
-      tibia_joint_LR: {p: 250.0, i: 0.1, d: 15.0}
+      coxa_joint_RF: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_RF: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_RF: {p: 3.0, i: 0.0, d: 0.02}
+      coxa_joint_LF: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_LF: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_LF: {p: 3.0, i: 0.0, d: 0.02}
+      coxa_joint_RM: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_RM: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_RM: {p: 3.0, i: 0.0, d: 0.02}
+      coxa_joint_LM: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_LM: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_LM: {p: 3.0, i: 0.0, d: 0.02}
+      coxa_joint_RR: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_RR: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_RR: {p: 3.0, i: 0.0, d: 0.02}
+      coxa_joint_LR: {p: 3.0, i: 0.0, d: 0.02}
+      femur_joint_LR: {p: 3.0, i: 0.0, d: 0.02}
+      tibia_joint_LR: {p: 3.0, i: 0.0, d: 0.02}
