@@ -2,10 +2,12 @@
 
 Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installed by CMake; run directly with `python3`. Edits need no rebuild.
 
-## walker.py (`HexapodAutonomousWalker`, node `autonomous_walker`)
-- 10 Hz timer, two-phase tripod gait; open-loop, ignores magnitude of cmd_vel (only sign/threshold: |ang.z|>0.1 → turn in place, else fwd/back; both <0.01 → no publish).
-- Output: JointTrajectory with 18 named joints, per leg [coxa, femur, tibia], order RF, LF, RM, LM, RR, LR (same as `phantomx_control.yaml`).
-- Angles: femur + = down, tibia 0 = straight. Stance [±0.5, -0.33, 2.018] = body bottom 45 mm above ground, foot 65 mm out from coxa axis; lift raises femur to -0.68.
+## Gait: gait_core.py + walker.py
+- `gait_core.py`: ROS-free reference for the gait the robot's microcontroller will run (firmware to be ported from it, so keep it math-only, no numpy/classes). Leg IK/FK from measured printed-robot geometry (coxa 30.49, femur 45.39, tibia-to-tip 73.1 mm, mounts as xacro), tripod gait with feet integrated in the body frame (stance feet stay fixed on the floor), raised-cosine swing arc, command limited to what `step_length` allows, settles to standing after a zero command.
+- Params (roadmap names, tune ranges): `step_length` 0.03 [0.02-0.04], `step_height` 0.02 [0.015-0.025], `period` 0.8 s [0.6-1.2], `body_height` 0.045, `foot_reach` 0.065 → top speed 0.075 m/s, 0.50 rad/s. Planner commands (0.35 m/s, w=1.5*err) are scaled down to that.
+- `walker.py` (`HexapodAutonomousWalker`, node `autonomous_walker`): ROS shell only. 50 Hz fixed-dt loop, reads vx, vy, wz from `/cmd_vel`, 0.3 s command watchdog → stop, publishes JointTrajectory (18 joints, one point at 20 ms). Gait params are ROS params (`--ros-args -p period:=1.0`).
+- Joint order RF, LF, RM, LM, RR, LR, [coxa, femur, tibia] (= `phantomx_control.yaml`). Angles as xacro: coxa + = CCW, femur + = down, tibia 0 = straight; neutral stance ≈ [0, -0.33, 2.018]. Joint limits are model values until the robot's measured min-max table exists; servo zero/direction mapping belongs to the firmware's calibration table, not here.
+- Tests: `test/test_gait_core.py` (pytest, no ROS): IK round trip on 1000 random points < 0.5 mm (roadmap criterion), standing pose, no NaN, stance feet do not slide, stop → standing.
 
 ## Planners (one class per file, all share the same skeleton)
 | file | class | algorithm |
@@ -19,6 +21,6 @@ Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installe
 Shared skeleton (keep consistent across files when changing one):
 - Occupancy grid `res=0.1`, `width=200`, `offset=10.0` → world [-10,10] m; `world_to_grid`; obstacles from `scan_cb` with inflation; start cell neighborhood cleared before each plan.
 - `target = (4.0, 4.0)` hard-coded per file; compare algorithms only with identical targets.
-- `odom_cb` drives everything: integrates travelled distance, replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; goal tolerance 0.4 m → prints summary once).
+- `odom_cb` drives everything: integrates travelled distance (`gercek_gidilen_yol`; sums odom noise, so it is overstated (one run: 35.7 m for a ~12 m route); only in the printed summary/avg speed, not in the CSV), replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; goal tolerance 0.4 m → prints summary once).
 - Benchmark CSV is appended on EVERY `replan()` (not once per run): `algoritma_karsilastirma_<ROSPIDER_USER or USER>.csv`, relative to CWD, header `Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m`. Run planners from `src/hexapod_controller/` so the file lands in repo.
 - `algoritma_karsilastirma.csv` (no suffix) = frozen legacy archive; planners no longer write it.

@@ -44,14 +44,14 @@ flowchart TD
     DefineAngles --> CheckPhase{self.phase == 0}
 
     %% Tripod Gait Phase Toggle
-    CheckPhase -- Yes --> Phase0[Set msg.data for Phase 0\nself.phase = 1]
-    CheckPhase -- No --> Phase1[Set msg.data for Phase 1\nself.phase = 0]
+    CheckPhase -- Yes --> Phase0[Set positions for Phase 0\nself.phase = 1]
+    CheckPhase -- No --> Phase1[Set positions for Phase 1\nself.phase = 0]
 
     Phase0 --> PubJoints
     Phase1 --> PubJoints
 
     %% Publish Command
-    PubJoints[/Publish Float64MultiArray to\njoint_group_controller/]
+    PubJoints[/Publish JointTrajectory\n18 joints, one point at 0.1s\nto joint_trajectory/]
 
     %% --- APPLY CLASSES SAFELY ---
     class Start,Init init_style;
