@@ -34,14 +34,23 @@ class GolemRRTStarVisual(Node):
         
         self.tf_broadcaster = TransformBroadcaster(self)
 
-        self.res = 0.1
-        self.width = 200 
-        self.grid = np.zeros((self.width, self.width))
-        self.offset = 10.0 
+        # Harita ve hedef ayarları ROS parametresidir; varsayılanlar çilek serası (greenhouse.world) içindir.
 
-        self.inflation_cells = 5
+        # Labirent (maze.world) için: -p map_size:=20.0 -p resolution:=0.1 -p inflation:=0.5 -p min_scan_range:=0.6
+
+        #   -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0
+
+        self.res = self.declare_parameter('resolution', 0.05).value
+        self.width = int(round(self.declare_parameter('map_size', 3.0).value / self.res))
+        self.grid = np.zeros((self.width, self.width))
+        self.offset = self.width * self.res / 2
+
+        self.inflation_cells = int(round(self.declare_parameter('inflation', 0.15).value / self.res))
         self.max_view_dist = 6.0
-        self.target = (4.0, 4.0) 
+        self.target = (self.declare_parameter('goal_x', 0.3).value, self.declare_parameter('goal_y', -0.6).value)
+        self.min_scan_range = self.declare_parameter('min_scan_range', 0.1).value
+        self.clear_cells = int(round(self.declare_parameter('clear_radius', 0.15).value / self.res))
+        self.goal_tolerance = self.declare_parameter('goal_tolerance', 0.1).value
         self.pos = [0.0, 0.0, 0.0] 
         
         self.last_path_time = 0.0
@@ -49,8 +58,8 @@ class GolemRRTStarVisual(Node):
         self.current_path = []
 
         self.max_iter = 2000       
-        self.step_size = 0.4      
-        self.search_radius = 1.0  
+        self.step_size = 0.1      
+        self.search_radius = 0.25  
         self.goal_sample_rate = 5 
 
         # --- YENİ METRİKLER VE SAYAÇLAR ---
@@ -69,7 +78,7 @@ class GolemRRTStarVisual(Node):
     def scan_cb(self, msg):
         angle = msg.angle_min
         for r in msg.ranges:
-            if not math.isnan(r) and not math.isinf(r) and r < self.max_view_dist and r > 0.60:
+            if not math.isnan(r) and not math.isinf(r) and r < self.max_view_dist and r > self.min_scan_range:
                 ox = self.pos[0] + r * math.cos(angle + self.pos[2])
                 oy = self.pos[1] + r * math.sin(angle + self.pos[2])
                 gx, gy = self.world_to_grid(ox, oy)
@@ -128,8 +137,8 @@ class GolemRRTStarVisual(Node):
 
     def replan(self):
         start_grid = self.world_to_grid(self.pos[0], self.pos[1])
-        for i in range(-3, 4):
-            for j in range(-3, 4):
+        for i in range(-self.clear_cells, self.clear_cells + 1):
+            for j in range(-self.clear_cells, self.clear_cells + 1):
                 cx, cy = start_grid[0]+i, start_grid[1]+j
                 if 0 <= cx < self.width and 0 <= cy < self.width:
                     self.grid[cx, cy] = 0
@@ -185,7 +194,7 @@ class GolemRRTStarVisual(Node):
         
         for i in range(self.max_iter):
             if random.randint(0, 100) > self.goal_sample_rate:
-                rnd = [random.uniform(-10, 10), random.uniform(-10, 10)]
+                rnd = [random.uniform(-self.offset, self.offset), random.uniform(-self.offset, self.offset)]
             else:
                 rnd = [goal[0], goal[1]]
 
@@ -225,7 +234,7 @@ class GolemRRTStarVisual(Node):
 
             dx = new_node.x - goal[0]
             dy = new_node.y - goal[1]
-            if math.hypot(dx, dy) <= 0.5:
+            if math.hypot(dx, dy) <= self.step_size:
                 goal_node = TreeNode(goal[0], goal[1])
                 goal_node.parent = len(node_list) - 1
                 goal_node.cost = new_node.cost + math.hypot(dx, dy)
@@ -314,7 +323,7 @@ class GolemRRTStarVisual(Node):
         t = Twist()
         dist_to_goal = math.sqrt((self.target[0]-self.pos[0])**2 + (self.target[1]-self.pos[1])**2)
         
-        if dist_to_goal < 0.4:
+        if dist_to_goal < self.goal_tolerance:
             if not self.goal_reached:
                 end_time = self.get_clock().now().nanoseconds / 1e9
                 total_mission_time = end_time - self.mission_start_time

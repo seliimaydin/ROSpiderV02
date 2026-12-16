@@ -18,7 +18,7 @@ Robotu yürütmek için **3 parçanın aynı anda** çalışması gerekir:
 
 | Parça | Görevi |
 |---|---|
-| **Gazebo** (`start_golem.sh`) | Labirent dünyasını ve robotu açar, eklem kontrolcülerini yükler, konum (`/odom`) ve lidar (`/scan`) verisi yayınlar. |
+| **Gazebo** (`start_golem.sh`) | Çilek serası parkurunu (ya da labirenti) ve robotu açar, eklem kontrolcülerini yükler, konum (`/odom`) ve lidar (`/scan`) verisi yayınlar. |
 | **`walker.py`** | `/cmd_vel` hız komutunu 18 bacak eklemi için açı komutlarına çevirir. **Bu çalışmazsa robot hareket etmez.** |
 | **Planner** | Konumu ve lidarı okur, hedefe giden yolu planlar, `/cmd_vel` ile "ileri git / dön" komutları gönderir. |
 
@@ -55,7 +55,9 @@ source install/setup.bash
 ./src/hexapod_controller/scripts/start_golem.sh
 ```
 
-Gazebo penceresi açılıp labirent ve robot göründükten sonra, terminalde **"Kontrolcüler yükleniyor"** yazısının geçtiğini görün, sonra 2. terminale geçin.
+Varsayılan parkur çilek serasıdır. Eski labirenti açmak için: `./src/hexapod_controller/scripts/start_golem.sh maze`.
+
+Gazebo penceresi açılıp parkur ve robot göründükten sonra, terminalde **"Kontrolcüler yükleniyor"** yazısının geçtiğini görün, sonra 2. terminale geçin.
 
 ### Terminal 2: Yürüme (walker)
 
@@ -121,8 +123,8 @@ Her kişi sonuçlarını kendi dosyasına yazar: `algoritma_karsilastirma_<kulla
 
 ## Beklenen sonuç
 
-* Robot labirentte **(-3, -4)** noktasından başlar ve **(4, 4)** hedefine yürür.
-* Hedefe 0.4 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma_<kullanıcı>.csv` dosyasına bir satır ekler.
+* Robot çilek serasında sol kenar koridordaki **(-0.9, 0.75)** noktasından başlar, ana yoldan geçip alt bloktaki 2. ve 3. tarh sırasının arasındaki **(0.3, -0.6)** hedefine yürür (en kısa rota yaklaşık 2.5 m, iki dönüş). Sera 2.25 × 2.85 m; altı tarhın hiçbiri duvara değmez, her tarhın çevresinde 0.45 m yol vardır. Tarhlar 20 cm görünür ama lidar yukarıda olduğu için üstlerinde 0.7 m yüksekliğinde görünmez bir çarpışma kutusu vardır.
+* Hedefe 0.1 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma_<kullanıcı>.csv` dosyasına bir satır ekler.
 
 ---
 
@@ -138,14 +140,30 @@ Tüm planner'lar aynı şekilde çalışır. Terminal 3'te dosya adını değiş
 | `rrtstar_planner.py` | RRT* | ✅ |
 | `odom_brute_force.py` | Basit yöntem | ❌ |
 
-**Hedefi değiştirmek için:** İlgili dosyada `self.target = (4.0, 4.0)` satırını değiştirin. Algoritmaları karşılaştıracaksanız hepsinde aynı hedefi kullanın.
+**Hedefi ve harita ayarlarını değiştirmek için** kodu değiştirmeyin, ROS parametresi verin. Algoritmaları karşılaştıracaksanız hepsinde aynı değerleri kullanın.
+
+| Parametre | Varsayılan (sera) | Labirent için | Anlamı |
+|---|---|---|---|
+| `goal_x`, `goal_y` | 0.3, -0.6 | 4.0, 4.0 | Hedef noktası (m) |
+| `map_size` | 3.0 | 20.0 | Haritanın kenar uzunluğu (m) |
+| `resolution` | 0.05 | 0.1 | Harita hücresi (m) |
+| `inflation` | 0.15 | 0.5 | Engellerin büyütüldüğü mesafe (m) |
+| `min_scan_range` | 0.1 | 0.6 | Bundan yakın lidar noktaları yok sayılır (m) |
+| `clear_radius` | 0.15 | 0.3 | Her planlamada robot çevresinde temizlenen alan (m) |
+| `goal_tolerance` | 0.1 | 0.4 | Hedefe bu kadar yaklaşınca varılmış sayılır (m) |
+
+Labirentte çalıştırmak için (değerleri ondalıklı yazın, `4` değil `4.0`):
+
+```bash
+python3 astar_planner.py --ros-args -p map_size:=20.0 -p resolution:=0.1 -p inflation:=0.5 -p min_scan_range:=0.6 -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0
+```
 
 ---
 
 ## Durdurma ve yeniden başlatma
 
 * **Durdurma:** Her terminalde `Ctrl+C` yapın.
-* **Yeni bir deneme (robotu başa almak):** Terminal 1'de `Ctrl+C` yapıp `start_golem.sh`'yi tekrar çalıştırın. Betik açık kalan eski Gazebo süreçlerini kendisi kapatır. Ardından Terminal 2 ve 3'ü yeniden başlatın.
+* **Yeni bir deneme (robotu başa almak):** Terminal 1'de `Ctrl+C` yapıp `start_golem.sh`'yi (aynı parkur argümanıyla) tekrar çalıştırın. Betik açık kalan eski Gazebo süreçlerini kendisi kapatır. Ardından Terminal 2 ve 3'ü yeniden başlatın.
 * **Container'dan çıkmak:** `exit` yazın.
 
 ---

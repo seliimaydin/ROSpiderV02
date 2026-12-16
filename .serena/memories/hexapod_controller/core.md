@@ -19,8 +19,9 @@ Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installe
 | odom_brute_force.py | GolemMasterPlanner | reactive corridor check, no CSV |
 
 Shared skeleton (keep consistent across files when changing one):
-- Occupancy grid `res=0.1`, `width=200`, `offset=10.0` → world [-10,10] m; `world_to_grid`; obstacles from `scan_cb` with inflation; start cell neighborhood cleared before each plan.
-- `target = (4.0, 4.0)` hard-coded per file; compare algorithms only with identical targets.
-- `odom_cb` drives everything: integrates travelled distance (`gercek_gidilen_yol`; sums odom noise, so it is overstated (one run: 35.7 m for a ~12 m route); only in the printed summary/avg speed, not in the CSV), replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; goal tolerance 0.4 m → prints summary once).
+- Map/goal settings are ROS params with greenhouse defaults: `resolution` 0.05, `map_size` 3.0 (→ `width`, `offset`=map_size/2), `inflation` 0.15 m, `min_scan_range` 0.1, `clear_radius` 0.15, `goal_tolerance` 0.1, `goal_x/goal_y` 0.3/-0.6; maze values in each file's comment and `docs/01_running_simulation.md`. `world_to_grid`; obstacles from `scan_cb` with inflation; start cell neighborhood cleared before each plan.
+- Compare algorithms only with identical params. RRT* core is scaled to the greenhouse too: `step_size` 0.1, `search_radius` 0.25, goal connect ≤ step_size, samples within ±offset.
+- `test/test_planner_grid.py` (needs rclpy, run in container): default grid covers the greenhouse and leaves a free band in a 0.45 m aisle.
+- `odom_cb` drives everything: integrates travelled distance (`gercek_gidilen_yol`; sums odom noise, so it is overstated (one run: 35.7 m for a ~12 m route); only in the printed summary/avg speed, not in the CSV), replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; `goal_tolerance` → prints summary once).
 - Benchmark CSV is appended on EVERY `replan()` (not once per run): `algoritma_karsilastirma_<ROSPIDER_USER or USER>.csv`, relative to CWD, header `Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m`. Run planners from `src/hexapod_controller/` so the file lands in repo.
 - `algoritma_karsilastirma.csv` (no suffix) = frozen legacy archive; planners no longer write it.
