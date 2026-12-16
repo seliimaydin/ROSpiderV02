@@ -1,0 +1,248 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <!--
+    Strawberry greenhouse at robot scale (robot footprint ~25 x 24 cm). Generated layout:
+    inside x -1.125..1.125 m, y -1.425..1.425 m. Six tabletop beds (0.15 x 0.75 m, 0.7 m tall) in
+    two blocks of three; nothing touches a wall. Every passage is 0.45 m: perimeter path, side and
+    middle aisles, and the main walkway across y = 0.
+    Start (-0.9, 0.75) facing -y in the left side aisle, goal (0.3, -0.6) between beds 5 and 6:
+    about 2.55 m with two turns on the shortest route.
+    Only walls and tables collide. Posts, roof arches, soil, door and strawberries are visual only.
+    Each bed's collision box is 0.7 m tall and invisible above the 0.2 m bed: the sim-only lidar sits ~0.45 m
+    up and would not see a low bed. The real robot has no lidar, so this only stands in for "the robot detects the bed".
+  -->
+  <world name="strawberry_greenhouse">
+    <!-- ODE "world" cozucusu: 370 g govdeye bagli 5 g'lik bacak parcalarini kararli cozer (varsayilan "quick" patliyor). -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <ode><solver><type>world</type></solver></ode>
+    </physics>
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <gui>
+      <camera name="user_camera">
+        <pose>0 -3.4 2.9 0 0.72 1.5708</pose>
+      </camera>
+    </gui>
+
+    <!-- Soil-coloured floor inside the house: visual only, the robot walks on ground_plane. -->
+    <model name="soil">
+      <static>1</static>
+      <link name="link">
+        <visual name="v">
+          <pose>0 0 0.0005 0 0 0</pose>
+          <geometry><box><size>2.250 2.850 0.001</size></box></geometry>
+          <material><ambient>0.45 0.33 0.22 1</ambient><diffuse>0.45 0.33 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- Side walls: 0.05 m thick, 0.7 m tall, translucent film. -->
+    <model name="walls">
+      <static>1</static>
+      <pose>0 0 0.35 0 0 0</pose>
+      <link name="link">
+        <collision name="x_plus"><pose>1.1500 0.0000 0 0 0 0</pose><geometry><box><size>0.050 2.950 0.70</size></box></geometry></collision>
+        <visual name="x_plus_v"><pose>1.1500 0.0000 0 0 0 0</pose><geometry><box><size>0.050 2.950 0.70</size></box></geometry><material><ambient>0.85 0.95 0.95 0.35</ambient><diffuse>0.85 0.95 0.95 0.35</diffuse></material></visual>
+        <collision name="x_minus"><pose>-1.1500 0.0000 0 0 0 0</pose><geometry><box><size>0.050 2.950 0.70</size></box></geometry></collision>
+        <visual name="x_minus_v"><pose>-1.1500 0.0000 0 0 0 0</pose><geometry><box><size>0.050 2.950 0.70</size></box></geometry><material><ambient>0.85 0.95 0.95 0.35</ambient><diffuse>0.85 0.95 0.95 0.35</diffuse></material></visual>
+        <collision name="y_plus"><pose>0.0000 1.4500 0 0 0 0</pose><geometry><box><size>2.250 0.050 0.70</size></box></geometry></collision>
+        <visual name="y_plus_v"><pose>0.0000 1.4500 0 0 0 0</pose><geometry><box><size>2.250 0.050 0.70</size></box></geometry><material><ambient>0.85 0.95 0.95 0.35</ambient><diffuse>0.85 0.95 0.95 0.35</diffuse></material></visual>
+        <collision name="y_minus"><pose>0.0000 -1.4500 0 0 0 0</pose><geometry><box><size>2.250 0.050 0.70</size></box></geometry></collision>
+        <visual name="y_minus_v"><pose>0.0000 -1.4500 0 0 0 0</pose><geometry><box><size>2.250 0.050 0.70</size></box></geometry><material><ambient>0.85 0.95 0.95 0.35</ambient><diffuse>0.85 0.95 0.95 0.35</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Steel frame: posts along both side walls, a round arch over each, ridge beam. Visual only. -->
+    <model name="frame">
+      <static>1</static>
+      <link name="link">
+        <visual name="post_0_l"><pose>-1.1500 -1.4250 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_0_r"><pose>1.1500 -1.4250 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_0"><pose>1.1358 -1.4250 0.8799 0 -0.1571 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_1"><pose>1.0247 -1.4250 1.2221 0 -0.4712 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_2"><pose>0.8132 -1.4250 1.5132 0 -0.7854 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_3"><pose>0.5221 -1.4250 1.7247 0 -1.0996 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_4"><pose>0.1799 -1.4250 1.8358 0 -1.4137 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_5"><pose>-0.1799 -1.4250 1.8358 0 -1.7279 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_6"><pose>-0.5221 -1.4250 1.7247 0 -2.0420 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_7"><pose>-0.8132 -1.4250 1.5132 0 -2.3562 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_8"><pose>-1.0247 -1.4250 1.2221 0 -2.6704 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_0_9"><pose>-1.1358 -1.4250 0.8799 0 -2.9845 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_1_l"><pose>-1.1500 -0.7125 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_1_r"><pose>1.1500 -0.7125 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_0"><pose>1.1358 -0.7125 0.8799 0 -0.1571 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_1"><pose>1.0247 -0.7125 1.2221 0 -0.4712 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_2"><pose>0.8132 -0.7125 1.5132 0 -0.7854 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_3"><pose>0.5221 -0.7125 1.7247 0 -1.0996 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_4"><pose>0.1799 -0.7125 1.8358 0 -1.4137 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_5"><pose>-0.1799 -0.7125 1.8358 0 -1.7279 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_6"><pose>-0.5221 -0.7125 1.7247 0 -2.0420 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_7"><pose>-0.8132 -0.7125 1.5132 0 -2.3562 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_8"><pose>-1.0247 -0.7125 1.2221 0 -2.6704 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_1_9"><pose>-1.1358 -0.7125 0.8799 0 -2.9845 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_2_l"><pose>-1.1500 0.0000 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_2_r"><pose>1.1500 0.0000 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_0"><pose>1.1358 0.0000 0.8799 0 -0.1571 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_1"><pose>1.0247 0.0000 1.2221 0 -0.4712 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_2"><pose>0.8132 0.0000 1.5132 0 -0.7854 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_3"><pose>0.5221 0.0000 1.7247 0 -1.0996 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_4"><pose>0.1799 0.0000 1.8358 0 -1.4137 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_5"><pose>-0.1799 0.0000 1.8358 0 -1.7279 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_6"><pose>-0.5221 0.0000 1.7247 0 -2.0420 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_7"><pose>-0.8132 0.0000 1.5132 0 -2.3562 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_8"><pose>-1.0247 0.0000 1.2221 0 -2.6704 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_2_9"><pose>-1.1358 0.0000 0.8799 0 -2.9845 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_3_l"><pose>-1.1500 0.7125 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_3_r"><pose>1.1500 0.7125 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_0"><pose>1.1358 0.7125 0.8799 0 -0.1571 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_1"><pose>1.0247 0.7125 1.2221 0 -0.4712 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_2"><pose>0.8132 0.7125 1.5132 0 -0.7854 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_3"><pose>0.5221 0.7125 1.7247 0 -1.0996 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_4"><pose>0.1799 0.7125 1.8358 0 -1.4137 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_5"><pose>-0.1799 0.7125 1.8358 0 -1.7279 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_6"><pose>-0.5221 0.7125 1.7247 0 -2.0420 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_7"><pose>-0.8132 0.7125 1.5132 0 -2.3562 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_8"><pose>-1.0247 0.7125 1.2221 0 -2.6704 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_3_9"><pose>-1.1358 0.7125 0.8799 0 -2.9845 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_4_l"><pose>-1.1500 1.4250 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="post_4_r"><pose>1.1500 1.4250 0.35 0 0 0</pose><geometry><cylinder><radius>0.015</radius><length>0.70</length></cylinder></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_0"><pose>1.1358 1.4250 0.8799 0 -0.1571 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_1"><pose>1.0247 1.4250 1.2221 0 -0.4712 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_2"><pose>0.8132 1.4250 1.5132 0 -0.7854 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_3"><pose>0.5221 1.4250 1.7247 0 -1.0996 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_4"><pose>0.1799 1.4250 1.8358 0 -1.4137 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_5"><pose>-0.1799 1.4250 1.8358 0 -1.7279 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_6"><pose>-0.5221 1.4250 1.7247 0 -2.0420 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_7"><pose>-0.8132 1.4250 1.5132 0 -2.3562 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_8"><pose>-1.0247 1.4250 1.2221 0 -2.6704 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="arch_4_9"><pose>-1.1358 1.4250 0.8799 0 -2.9845 0</pose><geometry><box><size>0.025 0.025 0.3698</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="ridge"><pose>0 0 1.8500 0 0 0</pose><geometry><box><size>0.025 2.850 0.025</size></box></geometry><material><ambient>0.45 0.5 0.52 1</ambient><diffuse>0.45 0.5 0.52 1</diffuse></material></visual>
+        <visual name="door"><pose>0 -1.4500 0.3 0 0 0</pose><geometry><box><size>0.4 0.06 0.6</size></box></geometry><material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_1">
+      <static>1</static>
+      <pose>-0.600 0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>0.070 -0.307 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>0.070 -0.226 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>-0.070 -0.126 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>-0.070 -0.052 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>-0.070 0.063 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>-0.070 0.121 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>0.070 0.229 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>-0.070 0.309 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_2">
+      <static>1</static>
+      <pose>0.000 0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>0.070 -0.343 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>-0.070 -0.214 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>-0.070 -0.136 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>0.070 -0.064 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>-0.070 0.028 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>-0.070 0.131 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>-0.070 0.234 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>0.070 0.327 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_3">
+      <static>1</static>
+      <pose>0.600 0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>-0.070 -0.341 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>-0.070 -0.237 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>-0.070 -0.137 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>-0.070 -0.047 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>0.070 0.058 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>0.070 0.143 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>0.070 0.227 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>-0.070 0.337 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_4">
+      <static>1</static>
+      <pose>-0.600 -0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>-0.070 -0.342 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>0.070 -0.231 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>0.070 -0.130 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>0.070 -0.042 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>-0.070 0.031 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>0.070 0.126 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>0.070 0.218 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>0.070 0.322 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_5">
+      <static>1</static>
+      <pose>0.000 -0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>-0.070 -0.314 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>0.070 -0.239 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>0.070 -0.136 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>0.070 -0.064 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>-0.070 0.064 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>0.070 0.147 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>-0.070 0.215 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>0.070 0.331 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bed_6">
+      <static>1</static>
+      <pose>0.600 -0.600 0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><pose>0 0 0.35 0 0 0</pose><geometry><box><size>0.15 0.75 0.70</size></box></geometry></collision>
+        <visual name="bed"><pose>0 0 0.09 0 0 0</pose><geometry><box><size>0.15 0.75 0.18</size></box></geometry>
+          <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.72 0.56 0.36 1</diffuse></material></visual>
+        <visual name="plants"><pose>0 0 0.195 0 0 0</pose><geometry><box><size>0.13 0.73 0.03</size></box></geometry>
+          <material><ambient>0.2 0.55 0.2 1</ambient><diffuse>0.2 0.55 0.2 1</diffuse></material></visual>
+        <visual name="berry_0"><pose>0.070 -0.334 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_1"><pose>0.070 -0.217 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_2"><pose>0.070 -0.158 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_3"><pose>0.070 -0.052 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_4"><pose>-0.070 0.046 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_5"><pose>-0.070 0.150 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_6"><pose>-0.070 0.242 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+        <visual name="berry_7"><pose>0.070 0.321 0.215 0 0 0</pose><geometry><sphere><radius>0.012</radius></sphere></geometry><material><ambient>0.85 0.1 0.15 1</ambient><diffuse>0.85 0.1 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

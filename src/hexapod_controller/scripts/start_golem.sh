@@ -2,7 +2,15 @@
 
 # Workspace kök dizini (bu script: <WS>/src/hexapod_controller/scripts/)
 WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-WORLD_PATH="$WS_DIR/src/hexapod_gazebo/worlds/maze.world"
+
+# Kullanım: start_golem.sh [greenhouse|maze]  (varsayılan: greenhouse)
+WORLD="${1:-greenhouse}"
+case "$WORLD" in
+    greenhouse) SPAWN="-x -0.9 -y 0.75 -z 0.01 -Y -1.5708" ;;
+    maze)       SPAWN="-x -3.0 -y -4.0 -z 0.01" ;;
+    *) echo "Bilinmeyen dünya: $WORLD (greenhouse veya maze)"; exit 1 ;;
+esac
+WORLD_PATH="$WS_DIR/src/hexapod_gazebo/worlds/$WORLD.world"
 
 source /opt/ros/humble/setup.bash
 
@@ -35,7 +43,7 @@ sleep 2
 # 4. Robotu Spawn Et
 echo "--- Robot spawn ediliyor ---"
 # Yeni Hali:
-if ! ros2 run gazebo_ros spawn_entity.py -topic robot_description -entity Golem -x -3.0 -y -4.0 -z 0.01; then    echo "HATA: Robot spawn edilemedi! Durduruluyor."
+if ! ros2 run gazebo_ros spawn_entity.py -topic robot_description -entity Golem $SPAWN; then    echo "HATA: Robot spawn edilemedi! Durduruluyor."
     exit 1
 fi
 
