@@ -18,7 +18,7 @@ planner (`/odom`,`/scan` → `/cmd_vel`, `/planned_path`) → `walker.py` + `gai
 - `hexapod_bringup`, `hexapod_navigation`: inherited from upstream hexapod_ros (Kevin Ochs); contain ROS1-style XML `.launch` files and Nav2 deps; not part of sim pipeline.
 - `hexapod_msgs`: custom msgs (LegJoints, LegsJoints, RPY, Pose, Sounds, FeetPositions).
 - `hexapod_teleop_joystick`: C++ joystick teleop.
-- `docs/`: setup/run/git guides (`00_`,`01_`,`02_`) + algorithm flowcharts (mermaid md/svg).
+- `docs/`: setup/run/git guides (`00_`,`01_`,`02_`), project review report `03_proje_inceleme_raporu.md` (findings, tech debt, dependency-ordered recommendations; update it in the same PR when a change closes or alters a finding/recommendation) + algorithm flowcharts (mermaid md/svg).
 
 ## Related memories
 - Stack, versions, env (distrobox, Jazzy host conflict): `mem:tech_stack`
