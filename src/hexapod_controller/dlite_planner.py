@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from nav_msgs.msg import Odometry, Path, GridCells
 from geometry_msgs.msg import Twist, PoseStamped, Point
 from sensor_msgs.msg import LaserScan
@@ -8,10 +9,15 @@ import numpy as np
 import heapq
 import time  
 import os    
+import statistics
+from datetime import datetime
 
 class GolemDStarLitePlanner(Node):
     def __init__(self):
         super().__init__('golem_dstar_lite_planner')
+
+        # Görev süresi simülasyon saatiyle ölçülür (Gazebo gerçek zamandan yavaş çalışabilir)
+        self.set_parameters([rclpy.parameter.Parameter('use_sim_time', rclpy.Parameter.Type.BOOL, True)])
         
         # Abonelikler
         self.odom_sub = self.create_subscription(Odometry, '/odom', self.odom_cb, 10)
@@ -51,6 +57,14 @@ class GolemDStarLitePlanner(Node):
         self.gercek_gidilen_yol = 0.0 
         self.eski_konum = None
 
+        # Kayıt: yeniden planlama satırları ve görev başına bir satır, ayrı CSV dosyalarına
+        self.run_id = datetime.now().strftime('%Y%m%d-%H%M%S')
+        self.plan_times_ms = []
+        self.last_time = 0.0
+        user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
+        self.plan_csv = f'planlama_{user}.csv'
+        self.mission_csv = f'gorev_{user}.csv'
+
         self.get_logger().info("GOLEM D* LITE (Geriye Doğru Arama Modu) Hazır.")
 
     def world_to_grid(self, x, y):
@@ -81,16 +95,21 @@ class GolemDStarLitePlanner(Node):
         self.pos = [p.x, p.y, yaw]
         
         current_time = self.get_clock().now().nanoseconds / 1e9
+        self.last_time = current_time
         
         if self.mission_start_time == 0.0:
             self.mission_start_time = current_time
 
-        if self.eski_konum is not None and not self.goal_reached:
-            dx = p.x - self.eski_konum[0]
-            dy = p.y - self.eski_konum[1]
-            self.gercek_gidilen_yol += math.hypot(dx, dy)
-        
-        self.eski_konum = (p.x, p.y)
+        # /odom 50 Hz'de 1 cm gürültülü; her örneği toplamak gürültüyü toplar.
+        # Robot son kaydedilen noktadan 0,1 m uzaklaşınca aradaki mesafe eklenir.
+        if not self.goal_reached:
+            if self.eski_konum is None:
+                self.eski_konum = (p.x, p.y)
+            else:
+                d = math.hypot(p.x - self.eski_konum[0], p.y - self.eski_konum[1])
+                if d >= 0.1:
+                    self.gercek_gidilen_yol += d
+                    self.eski_konum = (p.x, p.y)
 
         if (current_time - self.last_path_time > self.path_update_interval) or len(self.current_path) == 0:
             if not self.goal_reached:
@@ -113,7 +132,7 @@ class GolemDStarLitePlanner(Node):
         start_time = time.perf_counter()
         
         # Algoritma çağrısı D* Lite olarak değişti
-        path, nodes_visited = self.dstar_lite_core(start, goal)
+        path, nodes_visited, explored = self.dstar_lite_core(start, goal)
         
         # ---- KRONOMETRE BİTİŞİ ----
         end_time = time.perf_counter()
@@ -129,23 +148,24 @@ class GolemDStarLitePlanner(Node):
 
         self.get_logger().info(f"Süre: {computation_time_ms:.2f}ms | İncelenen Düğüm: {nodes_visited} | Planlanan Rota: {path_length_m:.2f}m")
 
+        self.plan_times_ms.append(computation_time_ms)
         try:
-            user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
-            file_name = f'algoritma_karsilastirma_{user}.csv'
-            file_exists = os.path.isfile(file_name)
+            file_exists = os.path.isfile(self.plan_csv)
             
-            with open(file_name, 'a') as f:
+            with open(self.plan_csv, 'a') as f:
                 if not file_exists:
-                    f.write("Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m\n")
+                    f.write("Deneme_ID,Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m\n")
                 
                 # İsim D* Lite olarak kaydedilir
-                f.write(f"D* Lite,{computation_time_ms:.4f},{nodes_visited},{path_length_m:.4f}\n")
+                f.write(f"{self.run_id},D* Lite,{computation_time_ms:.4f},{nodes_visited},{path_length_m:.4f}\n")
         except Exception as e:
             self.get_logger().error(f"Veri kaydedilemedi: {e}")
 
         if path:
             self.current_path = path
             self.publish_path(path)
+            # Taranan alan RViz'e kronometre durduktan sonra gönderilir
+            self.publish_explored(explored)
         else:
             self.get_logger().warn("Rota hesaplanamadı! Önü kapalı olabilir.")
 
@@ -170,6 +190,7 @@ class GolemDStarLitePlanner(Node):
                                        f"\n🚀 Ortalama Hareket Hızı: {ortalama_hiz:.3f} m/s\n" +
                                        "="*40)
                 self.goal_reached = True
+                self.write_mission_row(True, total_mission_time)
 
             t.linear.x = 0.0; t.angular.z = 0.0
             self.cmd_pub.publish(t)
@@ -195,6 +216,21 @@ class GolemDStarLitePlanner(Node):
             t.angular.z = 0.0 
 
         self.cmd_pub.publish(t)
+
+    def write_mission_row(self, success, total_mission_time):
+        median_ms = statistics.median(self.plan_times_ms) if self.plan_times_ms else 0.0
+        try:
+            file_exists = os.path.isfile(self.mission_csv)
+            with open(self.mission_csv, 'a') as f:
+                if not file_exists:
+                    f.write("Deneme_ID,Zaman_Damgasi,Algoritma,Hedef_X,Hedef_Y,Basari,Toplam_Sure_s,"
+                            "Gidilen_Yol_m,Yeniden_Planlama,Medyan_Planlama_ms\n")
+                f.write(f"{self.run_id},{datetime.now().isoformat(timespec='seconds')},D* Lite,"
+                        f"{self.target[0]},{self.target[1]},{int(success)},{total_mission_time:.2f},"
+                        f"{self.gercek_gidilen_yol:.3f},{len(self.plan_times_ms)},{median_ms:.4f}\n")
+            self.get_logger().info(f"Görev sonucu {self.mission_csv} dosyasına yazıldı (Basari={int(success)}).")
+        except Exception as e:
+            self.get_logger().error(f"Görev sonucu kaydedilemedi: {e}")
 
     def publish_path(self, path):
         path_msg = Path()
@@ -232,35 +268,13 @@ class GolemDStarLitePlanner(Node):
             
             # Başlangıç noktasına (robotun olduğu yere) ulaştığında arama biter.
             if current == start:
-                # --- D* LITE TARAMA ALANINI RVIZ'E BAS ---
-                cells_msg = GridCells()
-                cells_msg.header.frame_id = "base_link"
-                cells_msg.header.stamp = self.get_clock().now().to_msg()
-                cells_msg.cell_width = self.res
-                cells_msg.cell_height = self.res
-                
-                for node in close_set:
-                    p = Point()
-                    # Harita offset ve robot rotasyon dönüşümleri
-                    dx = ((node[0] * self.res) - self.offset) - self.pos[0]
-                    dy = ((node[1] * self.res) - self.offset) - self.pos[1]
-                    yaw = self.pos[2]
-                    
-                    p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
-                    p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
-                    p.z = 0.0
-                    cells_msg.cells.append(p)
-                
-                self.explored_pub.publish(cells_msg)
-                # ----------------------------------------
-
                 data = []
                 # Ağacı Baştan Sona doğru kurar
                 while current in came_from:
                     data.append(current)
                     current = came_from[current]
                 data.append(goal)
-                return data, nodes_visited
+                return data, nodes_visited, close_set
                 
             close_set.add(current)
             for i, j in neighbors:
@@ -282,12 +296,46 @@ class GolemDStarLitePlanner(Node):
                     fscore[neighbor] = tg + self.dist(neighbor, start)
                     heapq.heappush(oheap, (fscore[neighbor], neighbor))
                     
-        return None, nodes_visited
+        return None, nodes_visited, close_set
+
+    def publish_explored(self, explored):
+        # --- D* LITE TARAMA ALANINI RVIZ'E BAS ---
+        cells_msg = GridCells()
+        cells_msg.header.frame_id = "base_link"
+        cells_msg.header.stamp = self.get_clock().now().to_msg()
+        cells_msg.cell_width = self.res
+        cells_msg.cell_height = self.res
+        
+        for node in explored:
+            p = Point()
+            # Harita offset ve robot rotasyon dönüşümleri
+            dx = ((node[0] * self.res) - self.offset) - self.pos[0]
+            dy = ((node[1] * self.res) - self.offset) - self.pos[1]
+            yaw = self.pos[2]
+            
+            p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
+            p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
+            p.z = 0.0
+            cells_msg.cells.append(p)
+        
+        self.explored_pub.publish(cells_msg)
 
     def dist(self, a, b):
         return math.sqrt((b[0]-a[0])**2 + (b[1]-a[1])**2)
 
 def main():
-    rclpy.init(); rclpy.spin(GolemDStarLitePlanner()); rclpy.shutdown()
+    rclpy.init()
+    node = GolemDStarLitePlanner()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        # Hedefe varmadan kapatıldıysa (Ctrl+C) görev başarısız olarak kaydedilir
+        if not node.goal_reached and node.mission_start_time > 0.0:
+            node.write_mission_row(False, node.last_time - node.mission_start_time)
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__': main()

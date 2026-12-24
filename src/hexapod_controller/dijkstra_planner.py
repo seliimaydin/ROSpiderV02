@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from nav_msgs.msg import Odometry, Path, GridCells
 from geometry_msgs.msg import Twist, PoseStamped, Point
 from sensor_msgs.msg import LaserScan
@@ -8,10 +9,15 @@ import numpy as np
 import heapq
 import time
 import os
+import statistics
+from datetime import datetime
 
 class GolemDijkstraPlanner(Node):
     def __init__(self):
         super().__init__('golem_dijkstra_planner')
+
+        # Görev süresi simülasyon saatiyle ölçülür (Gazebo gerçek zamandan yavaş çalışabilir)
+        self.set_parameters([rclpy.parameter.Parameter('use_sim_time', rclpy.Parameter.Type.BOOL, True)])
         
         # Abonelikler
         self.odom_sub = self.create_subscription(Odometry, '/odom', self.odom_cb, 10)
@@ -47,6 +53,14 @@ class GolemDijkstraPlanner(Node):
         self.gercek_gidilen_yol = 0.0
         self.eski_konum = None
 
+        # Kayıt: yeniden planlama satırları ve görev başına bir satır, ayrı CSV dosyalarına
+        self.run_id = datetime.now().strftime('%Y%m%d-%H%M%S')
+        self.plan_times_ms = []
+        self.last_time = 0.0
+        user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
+        self.plan_csv = f'planlama_{user}.csv'
+        self.mission_csv = f'gorev_{user}.csv'
+
         self.get_logger().info("GOLEM DIJKSTRA (Kapsamlı Ölçüm Modu) Hazır.")
 
     def world_to_grid(self, x, y):
@@ -80,15 +94,21 @@ class GolemDijkstraPlanner(Node):
         
         self.pos = [p.x, p.y, yaw]
         current_time = self.get_clock().now().nanoseconds / 1e9
+        self.last_time = current_time
         
         if self.mission_start_time == 0.0:
             self.mission_start_time = current_time
 
-        if self.eski_konum is not None and not self.goal_reached:
-            dx = p.x - self.eski_konum[0]
-            dy = p.y - self.eski_konum[1]
-            self.gercek_gidilen_yol += math.hypot(dx, dy)
-        self.eski_konum = (p.x, p.y)
+        # /odom 50 Hz'de 1 cm gürültülü; her örneği toplamak gürültüyü toplar.
+        # Robot son kaydedilen noktadan 0,1 m uzaklaşınca aradaki mesafe eklenir.
+        if not self.goal_reached:
+            if self.eski_konum is None:
+                self.eski_konum = (p.x, p.y)
+            else:
+                d = math.hypot(p.x - self.eski_konum[0], p.y - self.eski_konum[1])
+                if d >= 0.1:
+                    self.gercek_gidilen_yol += d
+                    self.eski_konum = (p.x, p.y)
 
         if (current_time - self.last_path_time > self.path_update_interval) or len(self.current_path) == 0:
             if not self.goal_reached:
@@ -108,7 +128,7 @@ class GolemDijkstraPlanner(Node):
                     self.grid[cx, cy] = 0
 
         start_time = time.perf_counter()
-        path, nodes_visited = self.dijkstra(start, goal)
+        path, nodes_visited, explored = self.dijkstra(start, goal)
         end_time = time.perf_counter()
         
         computation_time_ms = (end_time - start_time) * 1000
@@ -123,17 +143,18 @@ class GolemDijkstraPlanner(Node):
             self.get_logger().info(f"Süre: {computation_time_ms:.2f}ms | İncelenen Düğüm: {nodes_visited} | Planlanan Rota: {path_length_m:.2f}m")
             self.current_path = path
             self.publish_path(path)
+            # Keşfedilen alan RViz'e kronometre durduktan sonra gönderilir
+            self.publish_explored(explored)
         else:
             self.get_logger().warn("Rota hesaplanamadı! Hedef ulaşılamaz durumda veya önü kapalı olabilir.")
 
+        self.plan_times_ms.append(computation_time_ms)
         try:
-            user = os.environ.get('ROSPIDER_USER') or os.environ.get('USER', 'unknown')
-            file_name = f'algoritma_karsilastirma_{user}.csv'
-            file_exists = os.path.isfile(file_name)
-            with open(file_name, 'a') as f:
+            file_exists = os.path.isfile(self.plan_csv)
+            with open(self.plan_csv, 'a') as f:
                 if not file_exists:
-                    f.write("Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m\n")
-                f.write(f"Dijkstra,{computation_time_ms:.4f},{nodes_visited},{path_length_m:.4f}\n")
+                    f.write("Deneme_ID,Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m\n")
+                f.write(f"{self.run_id},Dijkstra,{computation_time_ms:.4f},{nodes_visited},{path_length_m:.4f}\n")
         except Exception as e:
             self.get_logger().error(f"Veri kaydedilemedi: {e}")
 
@@ -156,6 +177,7 @@ class GolemDijkstraPlanner(Node):
                     "="*40
                 )
                 self.goal_reached = True
+                self.write_mission_row(True, total_mission_time)
             
             t.linear.x = 0.0
             t.angular.z = 0.0
@@ -182,6 +204,21 @@ class GolemDijkstraPlanner(Node):
             t.angular.z = 0.0
 
         self.cmd_pub.publish(t)
+
+    def write_mission_row(self, success, total_mission_time):
+        median_ms = statistics.median(self.plan_times_ms) if self.plan_times_ms else 0.0
+        try:
+            file_exists = os.path.isfile(self.mission_csv)
+            with open(self.mission_csv, 'a') as f:
+                if not file_exists:
+                    f.write("Deneme_ID,Zaman_Damgasi,Algoritma,Hedef_X,Hedef_Y,Basari,Toplam_Sure_s,"
+                            "Gidilen_Yol_m,Yeniden_Planlama,Medyan_Planlama_ms\n")
+                f.write(f"{self.run_id},{datetime.now().isoformat(timespec='seconds')},Dijkstra,"
+                        f"{self.target[0]},{self.target[1]},{int(success)},{total_mission_time:.2f},"
+                        f"{self.gercek_gidilen_yol:.3f},{len(self.plan_times_ms)},{median_ms:.4f}\n")
+            self.get_logger().info(f"Görev sonucu {self.mission_csv} dosyasına yazıldı (Basari={int(success)}).")
+        except Exception as e:
+            self.get_logger().error(f"Görev sonucu kaydedilemedi: {e}")
 
     def publish_path(self, path):
         path_msg = Path()
@@ -219,34 +256,11 @@ class GolemDijkstraPlanner(Node):
             nodes_visited += 1
 
             if current == goal:
-                # --- HESAPLANAN ALANI RVIZ'E BAS ---
-                cells_msg = GridCells()
-                cells_msg.header.frame_id = "base_link" # RViz Fixed Frame ile uyumlu
-                cells_msg.header.stamp = self.get_clock().now().to_msg()
-                cells_msg.cell_width = self.res
-                cells_msg.cell_height = self.res
-                
-                for node in close_set:
-                    p = Point()
-                    # Harita offset dönüşümü
-                    dx = ((node[0] * self.res) - self.offset) - self.pos[0]
-                    dy = ((node[1] * self.res) - self.offset) - self.pos[1]
-                    yaw = self.pos[2]
-                    
-                    # Robotun base_link eksenine göre rotasyon
-                    p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
-                    p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
-                    p.z = 0.0
-                    cells_msg.cells.append(p)
-                
-                self.explored_pub.publish(cells_msg)
-                # ----------------------------------
-
                 data = []
                 while current in came_from:
                     data.append(current)
                     current = came_from[current]
-                return data[::-1], nodes_visited
+                return data[::-1], nodes_visited, close_set
 
             close_set.add(current)
 
@@ -269,7 +283,30 @@ class GolemDijkstraPlanner(Node):
                     gscore[neighbor] = tg
                     heapq.heappush(oheap, (gscore[neighbor], neighbor))
 
-        return None, nodes_visited
+        return None, nodes_visited, close_set
+
+    def publish_explored(self, explored):
+        # --- HESAPLANAN ALANI RVIZ'E BAS ---
+        cells_msg = GridCells()
+        cells_msg.header.frame_id = "base_link" # RViz Fixed Frame ile uyumlu
+        cells_msg.header.stamp = self.get_clock().now().to_msg()
+        cells_msg.cell_width = self.res
+        cells_msg.cell_height = self.res
+        
+        for node in explored:
+            p = Point()
+            # Harita offset dönüşümü
+            dx = ((node[0] * self.res) - self.offset) - self.pos[0]
+            dy = ((node[1] * self.res) - self.offset) - self.pos[1]
+            yaw = self.pos[2]
+            
+            # Robotun base_link eksenine göre rotasyon
+            p.x = dx * math.cos(-yaw) - dy * math.sin(-yaw)
+            p.y = dx * math.sin(-yaw) + dy * math.cos(-yaw)
+            p.z = 0.0
+            cells_msg.cells.append(p)
+        
+        self.explored_pub.publish(cells_msg)
 
     def dist(self, a, b):
         return math.hypot(b[0]-a[0], b[1]-a[1])
@@ -279,9 +316,12 @@ def main(args=None):
     node = GolemDijkstraPlanner()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        # Hedefe varmadan kapatıldıysa (Ctrl+C) görev başarısız olarak kaydedilir
+        if not node.goal_reached and node.mission_start_time > 0.0:
+            node.write_mission_row(False, node.last_time - node.mission_start_time)
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
