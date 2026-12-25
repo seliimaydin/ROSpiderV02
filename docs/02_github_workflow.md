@@ -11,7 +11,7 @@ Repo: **https://github.com/seliimaydin/ROSpiderV02**
 1. **`main` her zaman çalışır durumda olmalı.** `main`'deki kod derlenir ve simülasyon açılır.
 2. **Kimse doğrudan `main`'e push'lamaz.** Her iş ayrı bir dalda (branch) yapılır ve Pull Request (PR) ile `main`'e alınır.
 3. **Commit mesajları ve PR başlıkları İngilizce yazılır** (aşağıdaki "Commit mesajları" bölümüne bakın).
-4. **Herkes yalnızca kendi CSV sonuç dosyasını commit'ler** (`algoritma_karsilastirma_<kullanıcı>.csv`, ayrıntılar [01_running_simulation.md](01_running_simulation.md) içinde).
+4. **Herkes yalnızca kendi CSV sonuç dosyasını commit'ler** (`gorev_<kullanıcı>.csv` ve `planlama_<kullanıcı>.csv`, ayrıntılar [01_running_simulation.md](01_running_simulation.md) içinde).
 
 ---
 

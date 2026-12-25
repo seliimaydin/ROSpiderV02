@@ -1,6 +1,6 @@
 # ROSpiderV02 Proje İnceleme Raporu
 
-Son güncelleme: 19 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
+Son güncelleme: 24 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
 
 ## Özet
 
@@ -12,7 +12,7 @@ ROSpiderV02 çalışır durumda. Bu proje, ROS 2 Humble ve Gazebo Classic üzeri
 
 En önemli beş bulgu:
 
-1. **Benchmark verileri algoritmaları adil karşılaştırmıyor.** RRT\* simülasyon zamanını, diğer üç planlayıcı duvar saatini kullanıyor. CSV'ye görev başına değil, her yeniden planlamada (1–2 s'de bir) satır yazılıyor ve satırlarda deneme kimliği yok.
+1. **Benchmark verileri algoritmaları adil karşılaştırmıyor (24 Aralık'ta düzeldi, ayrıntı aşağıda).** RRT\* simülasyon zamanını, diğer üç planlayıcı duvar saatini kullanıyor. CSV'ye görev başına değil, her yeniden planlamada (1–2 s'de bir) satır yazılıyor ve satırlarda deneme kimliği yok.
 2. **"D* Lite" aslında hedeften başlayan bir A*.\*\* Her yeniden planlamada sıfırdan arıyor. D\* Lite'ı tanımlayan artımlı onarım (rhs değerleri, km anahtarı) yok. Raporda ya da sunumda bu adla anılması yanıltıcı olur.
 3. **Eski ortak CSV'deki 3.924 satırın 1.304'ü (%33) sıfır uzunluklu rota.** Bu satırlarda planlayıcı yol bulamamış. Dijkstra satırlarının yarısı (681 / 1.368) böyle.
 4. **Gerçek robot tarafı basılan robota uymuyor.** C++ düğüm (`hexapod_controller_node`) açılışta çöküyor, çünkü aynı parametre aynı düğümde birden fazla kez declare ediliyor. Servo sürücüsü Dynamixel SDK ile yazılmış, oysa robot MG90S servo kullanıyor. IK parametreleri (`hexapod.yaml`: coxa 0,059 / femur 0,108 / tibia 0,088 m) yeni bacak ölçüleriyle (0,030 / 0,045 / 0,073 m) uyuşmuyor. Simülasyonu etkilemez, ama gerçek donanıma geçişi engeller.
@@ -84,13 +84,13 @@ Dört planlayıcı aynı iskeleti paylaşıyor, ama karşılaştırmayı etkiley
 | Arama | 8 komşulu ızgara, öklid sezgiseli | 8 komşulu ızgara, sezgisel yok | Hedeften geriye A\* (artımlı değil) | Örnekleme, 2.000 iterasyon, adım 0,4 m |
 | Yeniden planlama aralığı | 1 s | 1 s | 1 s | 2 s |
 | İleri bakış | 5 hücre | 5 hücre | 5 hücre | 3 nokta |
-| Görev süresi saati | Duvar saati | Duvar saati | Duvar saati | Simülasyon saati |
+| Görev süresi saati | Simülasyon saati | Simülasyon saati | Simülasyon saati | Simülasyon saati |
 | "Düğüm" metriği | Heap'ten çıkarılan | Heap'ten çıkarılan | Heap'ten çıkarılan | Ağaçtaki düğüm sayısı |
 | RViz çıktısı | `/planned_path` | + `/dijkstra_explored` | + `/dstar_explored` | + `/rrt_tree`, ayrıca TF yayınlıyor |
 
 ### Eski ortak CSV'nin özeti
 
-`algoritma_karsilastirma.csv` dosyasında 3.924 satır var. Her satır bir yeniden planlamayı gösteriyor, görevi değil. Algoritmalar sırayla 21 blok halinde çalıştırılmış.
+Eski ortak CSV (`src/hexapod_controller/eski_sonuclar/2026-06_ortak_labirent.csv`) 3.924 satır. Her satır bir yeniden planlamayı gösteriyor, görevi değil. Algoritmalar sırayla 21 blok halinde çalıştırılmış.
 
 | Algoritma | Satır | Medyan süre (ms) | p95 süre (ms) | Medyan düğüm | Sıfır uzunluklu rota |
 | --- | --- | --- | --- | --- | --- |
@@ -103,9 +103,9 @@ Dijkstra'nın A\*'dan hızlı görünmesi bir ölçüm hatası. Dijkstra satırl
 
 ### Ölçümü bozan noktalar
 
-1. **Farklı saatler.** A\*, Dijkstra ve D\* Lite `use_sim_time` ayarlamadığı için görev süresini duvar saatiyle, RRT\* simülasyon saatiyle ölçüyor. Gazebo gerçek zamandan yavaş çalıştığında bu iki sayı karşılaştırılamaz.
-2. **Görev sonuçları kayboluyor.** Toplam süre, gerçekte gidilen yol ve ortalama hız yalnızca terminale yazılıyor. CSV'de deneme kimliği, zaman damgası, hedef ya da başarı bilgisi yok.
-3. **Ölçülen süreye görselleştirme karışıyor.** Dijkstra ve D\* Lite, keşfedilen hücreleri RViz'e gönderen mesajı kronometre açıkken kuruyor. D\* Lite'ın 1 saniyeyi aşan p95 değeri büyük ölçüde buradan geliyor olabilir.
+1. **Farklı saatler (24 Aralık'ta düzeldi).** A\*, Dijkstra ve D\* Lite `use_sim_time` ayarlamadığı için görev süresini duvar saatiyle, RRT\* simülasyon saatiyle ölçüyordu. Gazebo gerçek zamandan yavaş çalıştığında bu iki sayı karşılaştırılamaz. Artık dördü de simülasyon saatini kullanıyor.
+2. **Görev sonuçları kayboluyor (24 Aralık'ta düzeldi).** Toplam süre, gerçekte gidilen yol ve ortalama hız yalnızca terminale yazılıyordu; CSV'de deneme kimliği, zaman damgası, hedef ya da başarı bilgisi yoktu. Gidilen yol da odometri gürültüsünü topladığı için birkaç kat fazla çıkıyordu. Artık görev başına bir satır `gorev_<kullanıcı>.csv`'ye yazılıyor; gidilen yol 0,1 m adımlarla toplanıyor.
+3. **Ölçülen süreye görselleştirme karışıyor (24 Aralık'ta düzeldi).** Dijkstra ve D\* Lite, keşfedilen hücreleri RViz'e gönderen mesajı kronometre açıkken kuruyordu. D\* Lite'ın 1 saniyeyi aşan p95 değeri büyük ölçüde buradan geliyor olabilir. Mesaj artık kronometre durduktan sonra kuruluyor.
 4. **Düğüm sayısı fazla sayılıyor.** Heap'ten çıkan eski kopyalar atlanmıyor (`if current in close_set: continue` yok). Aynı düğüm birkaç kez genişletilip sayılabiliyor.
 5. **Yakın engeller görülmüyordu (serada düzeldi).** Lidar artık 0,05 m'den ölçüyor. Sera ayarlarında planlayıcılar 0,1 m'nin altını atıyor ve her planlamada robot çevresinde 0,15 m temizliyor. Labirent ayarlarında (0,6 m ve 0,3 m) sorun sürüyor: duvara 0,6 m'den fazla yaklaşan robot o duvarı haritada göremeyebilir.
 6. **RRT* basitleştirilmiş.*\* İlk hedef temasında dönüyor, yani RRT\*'ın zamanla iyileşme özelliği kullanılmıyor. Yeniden bağlamada maliyet alt düğümlere yayılmıyor. `find_near_nodes` içindeki `dist_list.index(i)`, eşit mesafeli düğümlerde yanlış indeks döndürüyor.
@@ -146,12 +146,12 @@ Simülasyon yolu yeni modelle de çalışıyor, ama aynı kodun dört kopyası v
 | --- | --- | --- | --- |
 | Yüksek | `NUMBER_OF_LEGS` üç sınıfta, `COXA_TO_CENTER_X/Y` iki sınıfta aynı düğüme declare ediliyor | `control.cpp:15`, `gait.cpp:17`, `ik.cpp:19` | `ParameterAlreadyDeclaredException`: gerçek robot düğümü açılışta çöker |
 | Yüksek | `MASTER_LOOP_RATE` ve `BODY_MAX_PITCH/YAW` gibi alanlar hiç okunmuyor | `include/control.h:48`, `hexapod_controller.cpp` | Döngü hızı tanımsız bir değerle başlar |
-| Yüksek | Benchmark ölçümünde saat, metrik ve kayıt tutarsızlıkları | 4 planlayıcı | Sonuçlar raporda kullanılamaz (ayrıntı üstteki bölümde) |
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
+| Orta | Düğüm sayısı fazla sayılıyor, RRT\* basitleştirilmiş (saat ve kayıt sorunları 24 Aralık'ta düzeldi) | 4 planlayıcı | Düğüm metriği ve RRT\* sonuçları yanıltıcı (ayrıntı üstteki bölümde, 4. ve 6. madde) |
 | Orta | Harita, odometri, sürüş ve CSV kodu 4 dosyaya kopyalanmış (\~150 satır her birinde) | `*_planner.py` | Bir düzeltme dört yerde yapılmalı. Kopyalar zaten ayrışmış: ileri bakış, saat ve yol çerçevesi farklı |
 | Orta | Planlayıcılar paket olarak kurulmuyor, `python3 dosya.py` ile çalışıyor. CSV çalışma dizinine yazılıyor | `CMakeLists.txt`, planlayıcılar | `ros2 run` kullanılamıyor; yanlış klasörden çalıştırınca sonuç başka yere gidiyor |
 | Orta | Başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
-| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 10 pytest var (6 yürüyüş, 4 planlayıcı haritası), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
+| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 14 pytest var (6 yürüyüş, 4 planlayıcı haritası, 4 planlayıcı kaydı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
 | Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | `nav_msgs` ve `numpy` bildirilmemiş, açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
 | Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; yalnızca start\_golem.sh çalışıyor |
 | Düşük | RRT\* `odom → base_link` TF yayınlıyor, diğerleri yayınlamıyor. Yollar farklı çerçevelerde (`base_link` / `odom`) | `rrtstar_planner.py:88` | RViz görünümü planlayıcıya göre değişiyor |
@@ -171,12 +171,15 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 - Dört planlayıcı da yeni yürüyüşle çilek serasında hedefe vardı: A\* 37 s, Dijkstra 38 s, D\* Lite 36 s, RRT\* 46–55 s (rastgele örneklediği için koşudan koşuya değişiyor). Hiçbirinde “rota bulunamadı” uyarısı çıkmadı.
 - Labirentte A\* yeni yürüyüşle hedefe vardı: yaklaşık 4,4 dakika, 266 yeniden planlama. Eski yürüyüşle 405 yeniden planlama yapmış, 62’sinde sıfır uzunlukta rota çıkmış ve hedefe varamamıştı. Hedefe varıştaki tutarsızlığın büyük kısmı eski yürüyüşten geliyordu.
 
-### 1. Ölçümü düzelt (dört planlayıcıda ortak kısım, tek PR)
+### 1. Ölçümü düzelt (24 Aralık'ta yapıldı)
 
-- Tüm planlayıcılarda `use_sim_time: true` ayarla. Görev süresi simülasyon saatiyle ölçülsün.
-- CSV'ye görev başına bir satır yaz. Sütunlar: deneme kimliği, zaman damgası, algoritma, hedef, başarı, toplam süre, gidilen yol, yeniden planlama sayısı, medyan planlama süresi. Yeniden planlama satırları ayrı bir dosyaya gitsin.
-- RViz mesajını kurmayı kronometrenin dışına al.
-- Karşılaştırmada dört planlayıcıyı da aynı parametrelerle çalıştır. Harita ve hedef ayarları artık ROS parametresi; varsayılanlar çilek serası için.
+- Dört planlayıcı da `use_sim_time` ile çalışıyor; görev süresi ve 1 s'lik yeniden planlama aralığı simülasyon saatine göre.
+- Görev başına bir satır `gorev_<kullanıcı>.csv`'ye yazılıyor. Sütunlar: deneme kimliği, zaman damgası, algoritma, hedef, başarı, toplam süre, gidilen yol, yeniden planlama sayısı, medyan planlama süresi. Hedefe varmadan Ctrl+C ile kapatılan koşu `Basari=0` olarak yazılıyor. Yeniden planlama satırları `planlama_<kullanıcı>.csv`'ye gidiyor; iki dosyayı deneme kimliği bağlıyor.
+- RViz mesajı kronometre durduktan sonra kuruluyor.
+- Gidilen yol 0,1 m adımlarla toplanıyor. `/odom` 50 Hz'de 1 cm gürültülü olduğu için eski yöntem birkaç kat fazla ölçüyordu; yenisi sayısal denemede gerçek mesafeden yaklaşık %1 kısa, koşudan koşuya ±%4.
+- Eski formattaki CSV'ler `src/hexapod_controller/eski_sonuclar/` klasörüne taşındı.
+- Karşılaştırmada dört planlayıcıyı da aynı parametrelerle çalıştır. Harita ve hedef ayarları ROS parametresi; varsayılanlar çilek serası için.
+- Doğrulama (serada, birer koşu): A\* 38,5 s, Dijkstra 38,3 s, D\* Lite 36,2 s, RRT\* 96,3 s; gidilen yol 2,0–2,1 m. RRT\*'ın rotası her planlamada 0,9–4,9 m arasında değiştiği için robot sık yön değiştirdi (2. adımdaki RRT\* düzeltmesi).
 
 ### 2. Algoritma çekirdeklerini düzelt (her biri küçük bir pytest'le)
 
@@ -199,7 +202,7 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 - Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.
-- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 10 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
+- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 14 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
 
 ### 5. Gerçek robot (basılan mwilmar gövdesi, MG90S servolar; 0–4’e paralel)
 

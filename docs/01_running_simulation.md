@@ -108,15 +108,27 @@ source ../../install/setup.bash
 python3 astar_planner.py
 ```
 
-> **Neden `hexapod_controller` klasörüne gidiyoruz?** Planner'lar sonuçları **bulunduğunuz klasördeki** kişiye özel CSV dosyasına ekler. Bu klasörden çalıştırınca sonuçlar repo'daki dosyanıza eklenir. Başka bir klasörden çalıştırırsanız orada yeni bir CSV dosyası oluşur.
+> **Neden `hexapod_controller` klasörüne gidiyoruz?** Planner'lar sonuçları **bulunduğunuz klasördeki** kişiye özel CSV dosyalarına ekler. Bu klasörden çalıştırınca sonuçlar repo'daki dosyalarınıza eklenir. Başka bir klasörden çalıştırırsanız orada yeni CSV dosyaları oluşur.
 
 ### Sonuç dosyaları (kişiye özel CSV)
 
-Her kişi sonuçlarını kendi dosyasına yazar: `algoritma_karsilastirma_<kullanıcı>.csv`. Böylece iki kişi aynı dosyaya satır ekleyip git'te çakışma yaşamaz.
+Her kişi sonuçlarını kendi dosyalarına yazar. Böylece iki kişi aynı dosyaya satır ekleyip git'te çakışma yaşamaz. İki dosya vardır:
 
-* `<kullanıcı>` otomatik olarak Linux kullanıcı adınızdır (`echo $USER`). Örnek: `algoritma_karsilastirma_selim.csv`.
+* `gorev_<kullanıcı>.csv`: **görev başına bir satır**. Algoritmaları karşılaştırırken bu dosyayı kullanın. Sütunlar: `Deneme_ID`, `Zaman_Damgasi`, `Algoritma`, `Hedef_X`, `Hedef_Y`, `Basari` (1 = hedefe vardı, 0 = hedefe varmadan Ctrl+C ile kapatıldı), `Toplam_Sure_s`, `Gidilen_Yol_m`, `Yeniden_Planlama` (sayı), `Medyan_Planlama_ms`.
+* `planlama_<kullanıcı>.csv`: her yeniden planlamada (saniyede bir) bir satır: `Deneme_ID`, `Algoritma`, `Hesaplama_Suresi_ms`, `Ziyaret_Edilen_Dugum`, `Yol_Uzunlugu_m`. `Deneme_ID` iki dosyada aynıdır, bir görevin planlamalarını bununla bulursunuz.
+
+Ölçümle ilgili notlar:
+
+* Süreler **simülasyon saatiyle** ölçülür (`use_sim_time`). Gazebo gerçek zamandan yavaş çalışsa da sonuçlar karşılaştırılabilir.
+* `Hesaplama_Suresi_ms` yalnızca aramayı ölçer; RViz'e gönderilen görselleştirme mesajları kronometrenin dışındadır.
+* `Gidilen_Yol_m`: `/odom` gürültülü olduğu için konum her 0,1 m'de bir toplanır. Sonuç gerçek mesafeden yaklaşık %1 kısa çıkar, koşudan koşuya ±%4 değişir.
+* Bir koşuyu hedefe varmadan bitirmek isterseniz planner'ı **Ctrl+C** ile (SIGINT) kapatın; `Basari=0` satırı yazılır. `kill -9` ile kapatılırsa satır yazılmaz.
+
+Diğer kurallar:
+
+* `<kullanıcı>` otomatik olarak Linux kullanıcı adınızdır (`echo $USER`). Örnek: `gorev_selim.csv`.
 * Farklı bir ad kullanmak isterseniz planner'ı çalıştırmadan önce şunu yazın: `export ROSPIDER_USER=omer`
-* Eski ortak sonuçlar `algoritma_karsilastirma.csv` dosyasında arşiv olarak durur. Planner'lar artık bu dosyaya yazmaz.
+* Eski formattaki sonuçlar `src/hexapod_controller/eski_sonuclar/` klasöründe arşiv olarak durur (ne olduklarını oradaki README anlatır). Planner'lar artık bu dosyalara yazmaz; eski ölçümler duvar saatiyle alındığı için yenileriyle karıştırmayın.
 * Başkasının CSV dosyasını düzenlemeyin, yalnızca kendi dosyanızı commit'leyin.
 
 ---
@@ -124,7 +136,7 @@ Her kişi sonuçlarını kendi dosyasına yazar: `algoritma_karsilastirma_<kulla
 ## Beklenen sonuç
 
 * Robot çilek serasında sol kenar koridordaki **(-0.9, 0.75)** noktasından başlar, ana yoldan geçip alt bloktaki 2. ve 3. tarh sırasının arasındaki **(0.3, -0.6)** hedefine yürür (en kısa rota yaklaşık 2.5 m, iki dönüş). Sera 2.25 × 2.85 m; altı tarhın hiçbiri duvara değmez, her tarhın çevresinde 0.45 m yol vardır. Tarhlar 20 cm görünür ama lidar yukarıda olduğu için üstlerinde 0.7 m yüksekliğinde görünmez bir çarpışma kutusu vardır.
-* Hedefe 0.1 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `algoritma_karsilastirma_<kullanıcı>.csv` dosyasına bir satır ekler.
+* Hedefe 0.1 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `gorev_<kullanıcı>.csv` dosyasına bir satır ekler.
 
 ---
 
