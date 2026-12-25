@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """RRT* (Karaman & Frazzoli 2011, Algoritma 6) sürekli düzlemde, ızgara haritası çarpışma kontrolü için.
 
 Sabit sayıda iterasyon çalışır (ilk temasta durmaz). Her iterasyonda: örnek al, en yakın düğümden

@@ -10,7 +10,8 @@ From the host (non-interactive): `distrobox enter rospider -- bash -lc '<cmd>'` 
 
 - Build: `colcon build --symlink-install` (needed after C++/xacro/launch/yaml changes; single pkg: `--packages-select <pkg>`).
 - Env check: `./scripts/verify_venv.sh` (ROS_DISTRO, talker/listener, X11, GPU).
-- Sim, 3 terminals in order:
+- Sim, one command: `ros2 launch hexapod_controller sim.launch.py planner:=astar|dijkstra|dlite|rrtstar|none world:=greenhouse|maze gui:=true|false`.
+- Sim, 3 terminals in order (alternative):
   1. `./src/hexapod_controller/scripts/start_golem.sh` (wait for "Kontrolcüler yükleniyor")
   2. `python3 src/hexapod_controller/walker.py`
   3. `cd src/hexapod_controller && python3 astar_planner.py` (or dijkstra/dlite/rrtstar/odom_brute_force)

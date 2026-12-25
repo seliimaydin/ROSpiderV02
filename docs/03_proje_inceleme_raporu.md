@@ -20,13 +20,13 @@ En önemli beş bulgu:
 
 ## Mimari
 
-Simülasyon üç ayrı terminalde başlatılan üç süreçten oluşuyor ve aralarında bir launch dosyası yok. `start_golem.sh` Gazebo'yu, seçilen dünyayı (varsayılan çilek serası, `start_golem.sh maze` ile labirent), robotu ve eklem kontrolcülerini açıyor; robotu z = 0,01 m'de doğuruyor ve en son bir duruş komutu gönderiyor. Servolar torksuz başladığı için bu komut gelene kadar robot yere çöküyor. `walker.py` yürüyüşü üretiyor. Seçilen planlayıcı da `src/hexapod_controller` klasöründen `python3` ile çalıştırılıyor.
+Simülasyon tek komutla açılıyor: `ros2 launch hexapod_controller sim.launch.py planner:=astar`. Bu launch dosyası Gazebo'yu, seçilen dünyayı (varsayılan çilek serası, `world:=maze` ile labirent), robotu, eklem kontrolcülerini, `walker.py`'yi ve planlayıcıyı sırayla başlatıyor; her adım bir öncekinin bitmesini bekliyor. Robot z = 0,01 m'de doğuyor. Servolar torksuz başladığı için duruş komutu gelene kadar yere çöküyor. Parçalar istenirse üç ayrı terminalde de başlatılabiliyor (`start_golem.sh`, `walker.py`, planlayıcı).
 
 Üç süreç bir döngü kuruyor: planlayıcı, walker ve Gazebo (3 süreç, 4 ROS konusu).
 
 ```mermaid
 flowchart LR
-    G["Gazebo<br/>start_golem.sh"]
+    G["Gazebo"]
     P["Planlayıcı<br/>*_planner.py"]
     W["walker.py"]
     G -- "/scan, /odom" --> P
@@ -44,7 +44,7 @@ Sekiz ROS paketinden yalnızca üçü simülasyon akışında kullanılıyor. Di
 | --- | --- | --- | --- |
 | `hexapod_controller` | `walker.py`, 4 planlayıcı, `odom_brute_force.py`, C++ IK / yürüyüş / servo sürücüsü | Python dosyaları evet | C++ düğüm yalnızca gerçek robot için; açılışta çöküyor ve Dynamixel servolara göre yazılmış |
 | `hexapod_description` | Robot modeli (`hexapod_model.xacro`), mwilmar baskı mesh'leri (CC BY), eski PhantomX mesh'leri, parametre YAML'ları | Evet, yalnızca `hexapod_model.xacro` | `phantomX_model`, `razbot_model`, `hexapod.urdf.xacro` kullanılmıyor. phantomX\_model hâlâ position arayüzünü kullanıyor, ortak kontrolcü YAML'ı ile uyuşmuyor |
-| `hexapod_gazebo` | `greenhouse.world` (varsayılan), `maze.world`, `phantomx_control.yaml` (JointTrajectoryController ve servo PID kazançları), Python launch dosyaları. Dünyalarda ODE "world" çözücüsü ayarlı | Dünya ve YAML evet | Launch dosyaları `start_golem.sh`'nin alternatifi, hiçbir yerde anlatılmıyor. Robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor; yeni modelde robot ayakta duramıyor |
+| `hexapod_gazebo` | `greenhouse.world` (varsayılan), `maze.world`, `phantomx_control.yaml` (JointTrajectoryController ve servo PID kazançları), Python launch dosyaları. Dünyalarda ODE "world" çözücüsü ayarlı | Dünya ve YAML evet | Buradaki launch dosyaları eski ve kullanılmıyor (güncel olan `hexapod_controller` içindeki `sim.launch.py`). Robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor; yeni modelde robot ayakta duramıyor |
 | `hexapod_msgs` | 6 özel mesaj (`LegsJoints`, `FeetPositions` vb.) | Hayır | C++ düğüm ve teleop için gerekli |
 | `hexapod_teleop_joystick` | Joystick'ten `/cmd_vel` üreten C++ düğüm | Hayır | Derleniyor, test edilmemiş |
 | `hexapod_control` | `controllers.yaml` (ament\_python) | Hayır | Eklem adları modelle uyuşmuyor (`right_front_coxa_joint` ↔ `coxa_joint_RF`) |
@@ -147,11 +147,10 @@ Simülasyon yolu yeni modelle de çalışıyor, ama CI olmaması her değişikli
 | Yüksek | `NUMBER_OF_LEGS` üç sınıfta, `COXA_TO_CENTER_X/Y` iki sınıfta aynı düğüme declare ediliyor | `control.cpp:15`, `gait.cpp:17`, `ik.cpp:19` | `ParameterAlreadyDeclaredException`: gerçek robot düğümü açılışta çöker |
 | Yüksek | `MASTER_LOOP_RATE` ve `BODY_MAX_PITCH/YAW` gibi alanlar hiç okunmuyor | `include/control.h:48`, `hexapod_controller.cpp` | Döngü hızı tanımsız bir değerle başlar |
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
-| Orta | Planlayıcılar paket olarak kurulmuyor, `python3 dosya.py` ile çalışıyor. CSV çalışma dizinine yazılıyor | `CMakeLists.txt`, planlayıcılar | `ros2 run` kullanılamıyor; yanlış klasörden çalıştırınca sonuç başka yere gidiyor |
-| Orta | Başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
 | Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 71 pytest var (6 yürüyüş, 65 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
-| Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | `nav_msgs` ve `numpy` bildirilmemiş, açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
-| Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; yalnızca start\_golem.sh çalışıyor |
+| Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | Açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
+| Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; `sim.launch.py` ve `start_golem.sh` çalışıyor |
+| Düşük | Alternatif başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
 | Düşük | `src/` altında ikili dosyalar: 2 video (4,8 MB), TF ağacı PDF'i | `src/*.mp4`, `src/*.pdf` | Repo şişiyor; kaynak klasöründe yerleri yok |
 | Düşük | Kullanılmayan kod ve kopyalar: 3 ek robot modeli, `hexapod_control`, iki `verify_venv.sh` (1 satır farkla), ortak YAML ile artık uyuşmayan phantomX\_model | Çeşitli | Yeni gelen biri neyin geçerli olduğunu anlayamaz |
 | Düşük | Lidar yerden \~0,45 m yüksekte; seradaki 20 cm’lik tarhları üstlerindeki görünmez 0,7 m’lik kutu sayesinde görüyor | hexapod\_model.xacro | Gerçekte alçak bir engel haritaya girmez; engel algılama simülasyonda gerçek robottan iyimser |
@@ -269,7 +268,7 @@ Ham sonuçlar `src/hexapod_controller/sonuclar/` klasöründe.
 Çalışan bir sistemi veri toplanmadan yeniden yapılandırmak risk taşıyor; bu yüzden bu adım sonra geliyor.
 
 - Ortak iskelet `planner_base.py` dosyasına taşındı (2. adımda yapıldı).
-- Planlayıcıları paket olarak kur ve tek bir launch dosyasıyla Gazebo + walker + planlayıcıyı başlat (`planner:=astar` gibi bir argümanla). Launch dosyası robotu alçaktan doğurup duruş komutunu göndermeli. Bu, `start_golem.sh`'deki sabit beklemeleri ve `hexapod_gazebo` launch dosyalarının ayakta duramama sorununu birlikte kapatır.
+- **Tek komutla başlatma (25 Aralık'ta yapıldı).** `walker.py` ve planlayıcılar paketle kuruluyor (`ros2 run` ile çalışıyor), `sim.launch.py` hepsini başlatıyor. Bir adım hata verirse, Ctrl+C yapılırsa ya da Gazebo penceresi kapatılırsa hepsi kapanıyor. `hexapod_gazebo` içindeki eski launch dosyalarına gerek kalmadı; aşağıdaki temizlikte silinebilir.
 - Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.

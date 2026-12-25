@@ -22,7 +22,7 @@ Robotu yürütmek için **3 parçanın aynı anda** çalışması gerekir:
 | **`walker.py`** | `/cmd_vel` hız komutunu 18 bacak eklemi için açı komutlarına çevirir. **Bu çalışmazsa robot hareket etmez.** |
 | **Planner** | Konumu ve lidarı okur, hedefe giden yolu planlar, `/cmd_vel` ile "ileri git / dön" komutları gönderir. Dört planner'ın ortak kısmı (harita, güvenlik, sürüş, kayıt) `planner_base.py`'dedir; algoritma dosyalarında yalnızca arama vardır. |
 
-Her parça ayrı bir terminalde çalışır.
+Üçü tek komutla birlikte başlar. İsterseniz her birini ayrı terminalde de başlatabilirsiniz.
 
 ---
 
@@ -44,7 +44,42 @@ source install/setup.bash                         # 3. Projenin derlenmiş paket
 
 ---
 
-## Adım adım başlatma
+## Tek komutla başlatma
+
+```bash
+ros2 launch hexapod_controller sim.launch.py planner:=astar
+```
+
+Gazebo açılır, robot ayağa kalkar, walker ve planner kendiliğinden başlar (yaklaşık 10 saniye). Komutu hangi klasörden çalıştırdığınız fark etmez; CSV'ler `src/hexapod_controller/` klasörüne yazılır.
+
+| Argüman | Değerler | Varsayılan |
+|---|---|---|
+| `planner` | `astar`, `dijkstra`, `dlite`, `rrtstar`, `none` | `astar` |
+| `world` | `greenhouse`, `maze` (labirent parametreleri kendiliğinden verilir) | `greenhouse` |
+| `gui` | `true`, `false` (`false`: pencere açılmaz, daha hafiftir) | `true` |
+
+* **Durdurma:** `Ctrl+C` ya da Gazebo penceresini kapatmak her şeyi kapatır.
+* **Yeni deneme:** Aynı komutu yeniden çalıştırın; robot başlangıç noktasından başlar.
+* **Planner'a özel parametre vermek için** simülasyonu `planner:=none` ile başlatın, planner'ı ikinci bir terminalde Terminal 3'teki gibi elle çalıştırın.
+* `sim.launch.py` ya da `Package 'hexapod_controller' not found` hatası alırsanız bir kez `colcon build --symlink-install` ve `source install/setup.bash` çalıştırın.
+
+### Açılış sırası
+
+`sim.launch.py` adımları sabit süre bekleyerek değil, bir önceki adım bitince başlatır:
+
+1. Eski bir Gazebo açık mı diye bakar; açıksa durur ve nasıl kapatılacağını yazar.
+2. Gazebo'yu seçilen dünyayla, robot modelini yayınlayan `robot_state_publisher`'ı ve robotu yerleştiren betiği başlatır.
+3. Robot yerleşince Gazebo penceresini açar (`gui:=true` ise) ve eklem kontrolcülerini sırayla yükler: `joint_state_broadcaster`, sonra `hexapod_joint_group_controller`.
+4. Robotu ayağa kaldırır. Servolar torksuz başladığı için robot bu ana kadar çökük durur. Hareket 1 saniye sürer, launch 2 saniye bekler; tek sabit bekleme budur.
+5. `walker.py` ve planner'ı başlatır. Planner ilk lidar taramasını alınca rota çizer ve robot yürür.
+
+2–4. adımlardan biri hata verirse launch hatayı yazar ve her şeyi kapatır.
+
+---
+
+## Ayrı terminallerde başlatma
+
+Parçaları tek tek görmek ya da birini yeniden başlatmak istediğinizde kullanın.
 
 ### Terminal 1: Gazebo
 
@@ -200,6 +235,8 @@ python3 astar_planner.py --ros-args -p map_size:=20.0 -p resolution:=0.1 -p infl
 
 ## Durdurma ve yeniden başlatma
 
+Tek komutla başlattıysanız yukarıdaki notlar yeterlidir. Ayrı terminaller için:
+
 * **Durdurma:** Her terminalde `Ctrl+C` yapın.
 * **Yeni bir deneme (robotu başa almak):** Terminal 1'de `Ctrl+C` yapıp `start_golem.sh`'yi (aynı parkur argümanıyla) tekrar çalıştırın. Betik açık kalan eski Gazebo süreçlerini kendisi kapatır. Ardından Terminal 2 ve 3'ü yeniden başlatın.
 * **Container'dan çıkmak:** `exit` yazın.
@@ -221,5 +258,5 @@ python3 astar_planner.py --ros-args -p map_size:=20.0 -p resolution:=0.1 -p infl
 | `Package 'hexapod_...' not found` | `source install/setup.bash` yapılmamış ya da proje derlenmemiş (`colcon build --symlink-install`). |
 | Robot yerinde duruyor | `walker.py` (Terminal 2) çalışmıyor. Container içinde `ros2 topic echo /cmd_vel` ile planner'ın komut gönderip göndermediğine bakın. |
 | Planner hiçbir şey yapmıyor | Gazebo tam açılmadan planner başlatılmış olabilir. Kontrol için `ros2 topic list` çıktısında `/odom` ve `/scan` görünmeli. |
-| `Robot spawn edilemedi` | Eski Gazebo süreci asılı kalmış olabilir. `pkill -9 gzserver; pkill -9 gzclient` komutunu çalıştırıp tekrar deneyin. |
+| `Eski bir Gazebo hâlâ açık` ya da `Robot spawn edilemedi` | Eski Gazebo süreci asılı kalmış olabilir. `pkill -9 gzserver; pkill -9 gzclient` komutunu çalıştırıp tekrar deneyin. |
 | Gazebo çok yavaş | Container içinde `glxinfo -B \| grep renderer` komutunun ekran kartını gösterdiğini kontrol edin ([00_getting_started.md](00_getting_started.md), hata giderme 5). |
