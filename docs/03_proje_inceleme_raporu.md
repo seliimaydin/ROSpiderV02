@@ -1,6 +1,6 @@
 # ROSpiderV02 Proje İnceleme Raporu
 
-Son güncelleme: 24 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
+Son güncelleme: 25 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
 
 ## Özet
 
@@ -13,7 +13,7 @@ ROSpiderV02 çalışır durumda. Bu proje, ROS 2 Humble ve Gazebo Classic üzeri
 En önemli beş bulgu:
 
 1. **Benchmark verileri algoritmaları adil karşılaştırmıyor (24 Aralık'ta düzeldi, ayrıntı aşağıda).** RRT\* simülasyon zamanını, diğer üç planlayıcı duvar saatini kullanıyor. CSV'ye görev başına değil, her yeniden planlamada (1–2 s'de bir) satır yazılıyor ve satırlarda deneme kimliği yok.
-2. **"D* Lite" aslında hedeften başlayan bir A*.\*\* Her yeniden planlamada sıfırdan arıyor. D\* Lite'ı tanımlayan artımlı onarım (rhs değerleri, km anahtarı) yok. Raporda ya da sunumda bu adla anılması yanıltıcı olur.
+2. **"D* Lite" aslında hedeften başlayan bir A*.\*\* Her yeniden planlamada sıfırdan arıyor. D\* Lite'ı tanımlayan artımlı onarım (rhs değerleri, km anahtarı) yok. Raporda ya da sunumda bu adla anılması yanıltıcı olur. (25 Aralık'ta düzeldi: artımlı D\* Lite yazıldı, ayrıntı 2. adımda.)
 3. **Eski ortak CSV'deki 3.924 satırın 1.304'ü (%33) sıfır uzunluklu rota.** Bu satırlarda planlayıcı yol bulamamış. Dijkstra satırlarının yarısı (681 / 1.368) böyle.
 4. **Gerçek robot tarafı basılan robota uymuyor.** C++ düğüm (`hexapod_controller_node`) açılışta çöküyor, çünkü aynı parametre aynı düğümde birden fazla kez declare ediliyor. Servo sürücüsü Dynamixel SDK ile yazılmış, oysa robot MG90S servo kullanıyor. IK parametreleri (`hexapod.yaml`: coxa 0,059 / femur 0,108 / tibia 0,088 m) yeni bacak ölçüleriyle (0,030 / 0,045 / 0,073 m) uyuşmuyor. Simülasyonu etkilemez, ama gerçek donanıma geçişi engeller.
 5. **Repo'nun önemli bir kısmı ROS 1'den kalma ya da kullanılmıyor.** Bunlar `hexapod_bringup`, `hexapod_navigation`, `hexapod_control`, iki video ve projeyle ilgisiz üç doküman (`x1–x3.md`). Simülasyonun gerçekten kullandığı kısım küçük: 1 başlatma betiği, 1 robot modeli, `walker.py` ve 4 planlayıcı.
@@ -75,18 +75,18 @@ Arayüzsüz Gazebo’da ölçülen: ileri 0,076 m/s, 15 saniyede 0,02 rad yön s
 
 ## Planlayıcılar ve benchmark sistemi
 
-Dört planlayıcı aynı iskeleti paylaşıyor, ama karşılaştırmayı etkileyen ayarları farklı. Bu yüzden mevcut CSV'lerdeki sayılar algoritmaları adil sıralamıyor.
+Dört planlayıcı 25 Aralık'tan beri tek bir ortak iskeleti (`planner_base.py`) ve aynı ayarları kullanıyor; algoritma dosyalarında yalnızca arama var. Aşağıdaki eski CSV bu düzeltmelerden önce toplandığı için algoritmaları adil sıralamıyor.
 
-**Ortak iskelet (her dosyada kopyalanmış, \~150 satır):** 20 × 20 m, 0,1 m çözünürlüklü bir ızgara. Lidar'ın 0,6–6 m arasındaki noktaları 5 hücre (0,5 m) şişirilerek engel işaretleniyor. Engeller hiç silinmiyor; yalnızca robotun çevresindeki 7 × 7 hücre her planlamada temizleniyor. Sürüş: rotadaki ileri bir noktaya açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle. Bu değerler labirent ayarları; 16 Aralık’tan beri hepsi ROS parametresi ve varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1 m’den itibaren.
+**Ortak iskelet:** Varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1–6 m. Hepsi ROS parametresi. Lidar ışınının geçtiği hücreler boşaltılıyor, ucundaki hücre engel oluyor; harita dışındaki ölçümler atılıyor. Planlama ayrı iş parçacığında çalışıyor. Tarama eskirse, rota bulunamazsa ya da yakındaki rota yeni bir engelle kapanırsa robot duruyor. Sürüş: rotadaki en yakın noktadan 0,12 m ilerisine açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle.
 
 |  | A\* | Dijkstra | D\* Lite | RRT\* |
 | --- | --- | --- | --- | --- |
-| Arama | 8 komşulu ızgara, öklid sezgiseli | 8 komşulu ızgara, sezgisel yok | Hedeften geriye A\* (artımlı değil) | Örnekleme, 2.000 iterasyon, adım 0,4 m |
-| Yeniden planlama aralığı | 1 s | 1 s | 1 s | 2 s |
-| İleri bakış | 5 hücre | 5 hücre | 5 hücre | 3 nokta |
+| Arama | 8 komşulu ızgara, octile sezgiseli | 8 komşulu ızgara, sezgisel yok | Hedeften robota, artımlı (Koenig ve Likhachev 2002) | Örnekleme, 5.000 iterasyon, adım en fazla 0,2 m (Karaman ve Frazzoli 2011) |
+| Yeniden planlama aralığı | 1 s | 1 s | 1 s | 1 s |
+| İleri bakış | 0,12 m | 0,12 m | 0,12 m | 0,12 m |
 | Görev süresi saati | Simülasyon saati | Simülasyon saati | Simülasyon saati | Simülasyon saati |
-| "Düğüm" metriği | Heap'ten çıkarılan | Heap'ten çıkarılan | Heap'ten çıkarılan | Ağaçtaki düğüm sayısı |
-| RViz çıktısı | `/planned_path` | + `/dijkstra_explored` | + `/dstar_explored` | + `/rrt_tree`, ayrıca TF yayınlıyor |
+| "Düğüm" metriği | Genişletilen hücre | Genişletilen hücre | O planlamada genişletilen hücre | Ağaçtaki düğüm sayısı |
+| RViz çıktısı (TF hepsinde `world → base_footprint`) | `/planned_path` | + `/dijkstra_explored` | + `/dstar_explored` | + `/rrt_tree` |
 
 ### Eski ortak CSV'nin özeti
 
@@ -106,10 +106,10 @@ Dijkstra'nın A\*'dan hızlı görünmesi bir ölçüm hatası. Dijkstra satırl
 1. **Farklı saatler (24 Aralık'ta düzeldi).** A\*, Dijkstra ve D\* Lite `use_sim_time` ayarlamadığı için görev süresini duvar saatiyle, RRT\* simülasyon saatiyle ölçüyordu. Gazebo gerçek zamandan yavaş çalıştığında bu iki sayı karşılaştırılamaz. Artık dördü de simülasyon saatini kullanıyor.
 2. **Görev sonuçları kayboluyor (24 Aralık'ta düzeldi).** Toplam süre, gerçekte gidilen yol ve ortalama hız yalnızca terminale yazılıyordu; CSV'de deneme kimliği, zaman damgası, hedef ya da başarı bilgisi yoktu. Gidilen yol da odometri gürültüsünü topladığı için birkaç kat fazla çıkıyordu. Artık görev başına bir satır `gorev_<kullanıcı>.csv`'ye yazılıyor; gidilen yol 0,1 m adımlarla toplanıyor.
 3. **Ölçülen süreye görselleştirme karışıyor (24 Aralık'ta düzeldi).** Dijkstra ve D\* Lite, keşfedilen hücreleri RViz'e gönderen mesajı kronometre açıkken kuruyordu. D\* Lite'ın 1 saniyeyi aşan p95 değeri büyük ölçüde buradan geliyor olabilir. Mesaj artık kronometre durduktan sonra kuruluyor.
-4. **Düğüm sayısı fazla sayılıyor.** Heap'ten çıkan eski kopyalar atlanmıyor (`if current in close_set: continue` yok). Aynı düğüm birkaç kez genişletilip sayılabiliyor.
+4. **Düğüm sayısı fazla sayılıyordu (25 Aralık'ta düzeldi).** Heap'ten çıkan eski kopyalar atlanmadığı için aynı düğüm birkaç kez genişletilip sayılabiliyordu. Eski kopyalar artık atlanıyor.
 5. **Yakın engeller görülmüyordu (serada düzeldi).** Lidar artık 0,05 m'den ölçüyor. Sera ayarlarında planlayıcılar 0,1 m'nin altını atıyor ve her planlamada robot çevresinde 0,15 m temizliyor. Labirent ayarlarında (0,6 m ve 0,3 m) sorun sürüyor: duvara 0,6 m'den fazla yaklaşan robot o duvarı haritada göremeyebilir.
-6. **RRT* basitleştirilmiş.*\* İlk hedef temasında dönüyor, yani RRT\*'ın zamanla iyileşme özelliği kullanılmıyor. Yeniden bağlamada maliyet alt düğümlere yayılmıyor. `find_near_nodes` içindeki `dist_list.index(i)`, eşit mesafeli düğümlerde yanlış indeks döndürüyor.
-7. **Tarama işleme yavaş.** Her lidar taramasında Python döngüsüyle yaklaşık 43.000 hücre yazılıyor (360 ışın × 121 hücre). Tek iş parçacıklı executor'da bu, odometri geri çağırımlarını geciktirebilir.
+6. **RRT\* basitleştirilmişti (25 Aralık'ta düzeldi).** İlk hedef temasında dönüyordu, yeniden bağlamada maliyet alt düğümlere yayılmıyordu ve `find_near_nodes` eşit mesafeli düğümlerde yanlış indeks döndürüyordu. Artık sabit sayıda iterasyon çalışıyor ve üç hata da giderildi.
+7. **Tarama işleme yavaştı (25 Aralık'ta düzeldi).** Her taramada Python döngüsüyle binlerce hücre yazılıyordu (labirentte yaklaşık 43.000). Tarama artık numpy ile işleniyor.
 
 `odom_brute_force.py` ayrı bir durumda. Hedefi (10, 0), yani labirentin dışında. Hedefe vardığında dur komutu göndermiyor, bu yüzden `walker.py` son komutla yürümeye devam ediyor.
 
@@ -140,21 +140,18 @@ Repo 9 Mart 2026'da açıldı ve main dalında 43 commit içeriyor. Algoritma ko
 
 ## Kod kalitesi ve teknik borç
 
-Simülasyon yolu yeni modelle de çalışıyor, ama aynı kodun dört kopyası ve CI olmaması her değişikliği riskli kılıyor. Gerçek robot tarafı ise şu haliyle çalışmaz. Tablo önem sırasına göre dizildi.
+Simülasyon yolu yeni modelle de çalışıyor, ama CI olmaması her değişikliği riskli kılıyor. Gerçek robot tarafı ise şu haliyle çalışmaz. Tablo önem sırasına göre dizildi.
 
 | Önem | Sorun | Yer | Etki |
 | --- | --- | --- | --- |
 | Yüksek | `NUMBER_OF_LEGS` üç sınıfta, `COXA_TO_CENTER_X/Y` iki sınıfta aynı düğüme declare ediliyor | `control.cpp:15`, `gait.cpp:17`, `ik.cpp:19` | `ParameterAlreadyDeclaredException`: gerçek robot düğümü açılışta çöker |
 | Yüksek | `MASTER_LOOP_RATE` ve `BODY_MAX_PITCH/YAW` gibi alanlar hiç okunmuyor | `include/control.h:48`, `hexapod_controller.cpp` | Döngü hızı tanımsız bir değerle başlar |
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
-| Orta | Düğüm sayısı fazla sayılıyor, RRT\* basitleştirilmiş (saat ve kayıt sorunları 24 Aralık'ta düzeldi) | 4 planlayıcı | Düğüm metriği ve RRT\* sonuçları yanıltıcı (ayrıntı üstteki bölümde, 4. ve 6. madde) |
-| Orta | Harita, odometri, sürüş ve CSV kodu 4 dosyaya kopyalanmış (\~150 satır her birinde) | `*_planner.py` | Bir düzeltme dört yerde yapılmalı. Kopyalar zaten ayrışmış: ileri bakış, saat ve yol çerçevesi farklı |
 | Orta | Planlayıcılar paket olarak kurulmuyor, `python3 dosya.py` ile çalışıyor. CSV çalışma dizinine yazılıyor | `CMakeLists.txt`, planlayıcılar | `ros2 run` kullanılamıyor; yanlış klasörden çalıştırınca sonuç başka yere gidiyor |
 | Orta | Başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
-| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 14 pytest var (6 yürüyüş, 4 planlayıcı haritası, 4 planlayıcı kaydı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
+| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 70 pytest var (6 yürüyüş, 64 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
 | Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | `nav_msgs` ve `numpy` bildirilmemiş, açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
 | Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; yalnızca start\_golem.sh çalışıyor |
-| Düşük | RRT\* `odom → base_link` TF yayınlıyor, diğerleri yayınlamıyor. Yollar farklı çerçevelerde (`base_link` / `odom`) | `rrtstar_planner.py:88` | RViz görünümü planlayıcıya göre değişiyor |
 | Düşük | `src/` altında ikili dosyalar: 2 video (4,8 MB), TF ağacı PDF'i | `src/*.mp4`, `src/*.pdf` | Repo şişiyor; kaynak klasöründe yerleri yok |
 | Düşük | Kullanılmayan kod ve kopyalar: 3 ek robot modeli, `hexapod_control`, iki `verify_venv.sh` (1 satır farkla), ortak YAML ile artık uyuşmayan phantomX\_model | Çeşitli | Yeni gelen biri neyin geçerli olduğunu anlayamaz |
 | Düşük | Lidar yerden \~0,45 m yüksekte; seradaki 20 cm’lik tarhları üstlerindeki görünmez 0,7 m’lik kutu sayesinde görüyor | hexapod\_model.xacro | Gerçekte alçak bir engel haritaya girmez; engel algılama simülasyonda gerçek robottan iyimser |
@@ -181,11 +178,35 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 - Karşılaştırmada dört planlayıcıyı da aynı parametrelerle çalıştır. Harita ve hedef ayarları ROS parametresi; varsayılanlar çilek serası için.
 - Doğrulama (serada, birer koşu): A\* 38,5 s, Dijkstra 38,3 s, D\* Lite 36,2 s, RRT\* 96,3 s; gidilen yol 2,0–2,1 m. RRT\*'ın rotası her planlamada 0,9–4,9 m arasında değiştiği için robot sık yön değiştirdi (2. adımdaki RRT\* düzeltmesi).
 
-### 2. Algoritma çekirdeklerini düzelt (her biri küçük bir pytest'le)
+### 2. Algoritma çekirdeklerini düzelt (25 Aralık'ta yapıldı)
 
-- A\*, Dijkstra ve D\* Lite'ta heap'ten çıkan eski kopyaları atla (`close_set` kontrolü).
-- D\* Lite'ı gerçekten artımlı yap (rhs, km, yalnızca değişen hücreleri güncelleme) ya da adını "geriye A\*" olarak düzelt.
-- RRT\*'ta `find_near_nodes` içindeki `dist_list.index` hatasını gider ve yeniden bağlamada maliyeti alt düğümlere yay.
+- **A\* ve Dijkstra:** eski heap kopyaları atlanıyor, çapraz adım iki engelin köşesinden geçemiyor.
+- **D\* Lite:** artımlı sürüm yazıldı. 1.000 rastgele haritada 20.000 kontrolün hepsinde rota maliyeti sıfırdan çalışan A\* ile aynı çıktı.
+- **RRT\*:** sabit iterasyon, maliyeti alt ağaca yayan yeniden bağlama, bütün kenarlarda ve hedef bağlantısında çarpışma kontrolü.
+- **İncelemede bulunup giderilen güvenlik sorunları:** rota bulunamayınca eski rotayla yürüme, lidar verisi olmadan yürüme, engelleri hiç unutmayan harita, planlama sürerken sürüşün durması.
+- **Geliştirme sırasında çıkan iki hata:** D\* Lite anahtarlarındaki kayan nokta farkları aramayı erken durduruyordu; kenar maliyetleri tamsayı yapıldı. Robotun çevresi planlamada ve engel kontrolünde farklı ölçüldüğü için robot tarh yanında durup sürekli yeniden planlıyordu; ölçü birleştirildi ve regresyon testi eklendi.
+
+Serada birer koşu, dördü de hedefe vardı (ileri bakış bu koşularda 0,25 m idi):
+
+| Algoritma | Görev süresi | Medyan planlama (işlemci süresi) |
+| --- | --- | --- |
+| A\* | 34,5 s | 1,1 ms |
+| Dijkstra | 34,6 s | 4,7 ms |
+| D\* Lite | 34,6 s | 3,5 ms |
+| RRT\* | 34,3 s | 593 ms |
+
+Labirentte A\* 248 s'de hedefe vardı; diğer üçü yeni kodla labirentte denenmedi. D\* Lite'ın bu küçük haritada A\*'dan yavaş kalmasının olası nedeni, gürültülü konum yüzünden engel kenarlarındaki hücrelerin her taramada değişmesi; bu ölçülmedi.
+
+**Bacakların tarhlara mesafesi (25 Aralık'ta ölçüldü):** `ayak_payi_olc.py`, diz ve ayakların tarhlara gerçek mesafesini Gazebo'dan hesaplıyor. İleri bakış 0,25 m iken robot köşeleri kesiyordu ve üç RRT\* koşusunun üçünde diz tarha değdi. 0,12 m'de 12 koşunun hiçbirinde temas olmadı. Üçer koşudaki en küçük diz mesafesi:
+
+| Algoritma | İleri bakış 0,25 m | İleri bakış 0,12 m |
+| --- | --- | --- |
+| A\* | 1,7 cm | 1,5 cm |
+| Dijkstra | 1,5 cm | 4,1 cm |
+| D\* Lite | 1,8 cm | 5,0 cm |
+| RRT\* | 0 (temas) | 2,3 cm |
+
+Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan sonraki bir doğrulama koşusunda 1,6 cm'ye indi. Şişirme payı 0,15 m'de kaldı: 0,05 m'lik hücrelerle 0,20 m pay 0,45 m'lik geçitleri kapatıyor. Labirentte 0,12 m denenmedi, orada 0,25 m kullanılıyor.
 
 ### 3. Tekrarlı deneyleri çalıştır ve veriyi topla
 
@@ -197,12 +218,12 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 
 Çalışan bir sistemi veri toplanmadan yeniden yapılandırmak risk taşıyor; bu yüzden bu adım sonra geliyor.
 
-- Ortak iskeleti (harita, odometri, sürüş, kayıt) tek bir `planner_base.py` dosyasına taşı. Her algoritma yalnızca `plan(start, goal)` fonksiyonunu yazsın.
+- Ortak iskelet `planner_base.py` dosyasına taşındı (2. adımda yapıldı).
 - Planlayıcıları paket olarak kur ve tek bir launch dosyasıyla Gazebo + walker + planlayıcıyı başlat (`planner:=astar` gibi bir argümanla). Launch dosyası robotu alçaktan doğurup duruş komutunu göndermeli. Bu, `start_golem.sh`'deki sabit beklemeleri ve `hexapod_gazebo` launch dosyalarının ayakta duramama sorununu birlikte kapatır.
 - Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.
-- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 14 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
+- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 70 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
 
 ### 5. Gerçek robot (basılan mwilmar gövdesi, MG90S servolar; 0–4’e paralel)
 
@@ -210,4 +231,4 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 2. **Mikrodenetleyici seçimi:** ESP32 ya da STM32H723ZG Nucleo; servolar doğrudan mı sürülecek, PCA9685 ile mi.
 3. **`gait_core.py`’yi C/C++’a taşı (50 Hz):** ölçüt, 1.000 noktada FK(IK(p)) hatası < 0,5 mm ve hiçbir açı NaN çıkmaması; açılar sınırlara kırpılır. Python testleri referans olarak kullanılır.
 4. **Dizüstü → robot bağlantısı:** `/cmd_vel` UDP ile gönderilsin (ileride micro-ROS). 300 ms komut gelmezse robot dursun; simülasyondaki `walker.py` aynı kuralı 0,3 s ile uyguluyor.
-5. **Konum ve engel algılama:** gerçek robotta lidar ve kusursuz konum yok, oysa planlayıcılar `/scan` ve gerçek konuma dayanıyor. Konum için odometri ve IMU, engel için gerekirse ucuz bir mesafe sensörü planla. Simülasyondaki tarhların görünmez kutusu bu sensör seçilince gerçekçi hale getirilmeli.
+5. **Konum ve engel algılama:** gerçek robotta lidar ve kusursuz konum yok, oysa planlayıcılar `/scan` ve gerçek konuma dayanıyor. Konum için odometri ve IMU, engel için gerekirse ucuz bir mesafe sensörü planla. Simülasyondaki tarhların görünmez kutusu bu sensör seçilince gerçekçi hale getirilmeli. `planner_base.py`'de konum (`on_pose`) ve engeller (`integrate_rays`) tek noktadan giriyor; kamera ya da SLAM'e geçişte yalnızca bu girişleri besleyen kod değişir.

@@ -9,24 +9,27 @@ Python scripts sit at package root (`src/hexapod_controller/*.py`), NOT installe
 - Joint order RF, LF, RM, LM, RR, LR, [coxa, femur, tibia] (= `phantomx_control.yaml`). Angles as xacro: coxa + = CCW, femur + = down, tibia 0 = straight; neutral stance ≈ [0, -0.33, 2.018]. Joint limits are model values until the robot's measured min-max table exists; servo zero/direction mapping belongs to the firmware's calibration table, not here.
 - Tests: `test/test_gait_core.py` (pytest, no ROS): IK round trip on 1000 random points < 0.5 mm (roadmap criterion), standing pose, no NaN, stance feet do not slide, stop → standing.
 
-## Planners (one class per file, all share the same skeleton)
-| file | class | algorithm |
+## Planners: `planner_base.py` + one search per file
+| file | class | search (pure function/class, ROS-free, tested) |
 |---|---|---|
-| astar_planner.py | GolemStrategicPlanner | A* |
-| dijkstra_planner.py | GolemDijkstraPlanner | Dijkstra |
-| dlite_planner.py | GolemDStarLitePlanner | D* Lite |
-| rrtstar_planner.py | GolemRRTStarVisual (+TreeNode) | RRT* (also publishes tree) |
-| odom_brute_force.py | GolemMasterPlanner | reactive corridor check, no CSV |
+| astar_planner.py | GolemStrategicPlanner | `astar(occ, start, goal)`: A*, octile heuristic, closed set, stale heap entries skipped |
+| dijkstra_planner.py | GolemDijkstraPlanner | `dijkstra(...)`: no heuristic; explored set → `/dijkstra_explored` |
+| dlite_planner.py | GolemDStarLitePlanner | `DStarLite`: optimized D* Lite (Koenig & Likhachev 2002), state kept between plans, km, only changed cells (+8 neighbours) repaired; path exists iff rhs(start) < inf; expanded → `/dstar_explored` |
+| rrtstar_planner.py | GolemRRTStarVisual | `rrt_star(...)`: Karaman & Frazzoli 2011 Alg. 6, fixed `rrt_iterations` (5000, no early exit), steer ≤ `rrt_step` η 0.2, r = min(γ√(log n/n), η) with γ from free area, choose-parent + rewire with cost propagated to the subtree, best goal connection after all iterations, goal bias 0.05 (OMPL), `seed`; numpy nearest; tree → `/rrt_tree` |
+| odom_brute_force.py | GolemMasterPlanner | reactive corridor check, no CSV, not on planner_base |
 
-Shared skeleton (keep consistent across files when changing one):
-- Map/goal settings are ROS params with greenhouse defaults: `resolution` 0.05, `map_size` 3.0 (→ `width`, `offset`=map_size/2), `inflation` 0.15 m, `min_scan_range` 0.1, `clear_radius` 0.15, `goal_tolerance` 0.1, `goal_x/goal_y` 0.3/-0.6; maze values in each file's comment and `docs/01_running_simulation.md`. `world_to_grid`; obstacles from `scan_cb` with inflation; start cell neighborhood cleared before each plan.
-- Compare algorithms only with identical params. RRT* core is scaled to the greenhouse too: `step_size` 0.1, `search_radius` 0.25, goal connect ≤ step_size, samples within ±offset.
-- `test/test_planner_grid.py` (needs rclpy, run in container): default grid covers the greenhouse and leaves a free band in a 0.45 m aisle.
-- All four run on sim time (`use_sim_time` set in `__init__`): mission time and the 1 s replan interval follow Gazebo's clock.
-- `odom_cb` drives everything: integrates travelled distance (`gercek_gidilen_yol`; /odom has 1 cm noise at 50 Hz, so it adds a segment only once the robot is ≥0.1 m from the last counted point: ~1% short, ±4% per run), replans every `path_update_interval` (1 s) or when no path, then `execute_drive` (lookahead ≤5 cells; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5*err; `goal_tolerance` → prints summary once).
-- Results, relative to CWD (run planners from `src/hexapod_controller/` so they land in repo), user = `ROSPIDER_USER` or `USER`:
-  - `gorev_<user>.csv`, one row per mission via `write_mission_row`: `Deneme_ID,Zaman_Damgasi,Algoritma,Hedef_X,Hedef_Y,Basari,Toplam_Sure_s,Gidilen_Yol_m,Yeniden_Planlama,Medyan_Planlama_ms`. Written on arrival (Basari=1) or, in `main`'s `finally`, on SIGINT/Ctrl+C before arrival (Basari=0); `kill -9` writes nothing.
-  - `planlama_<user>.csv`, one row per `replan()`: `Deneme_ID,Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m`. `Deneme_ID` = node start time `YYYYmmdd-HHMMSS`, links both files.
-  - Stopwatch (`perf_counter`) covers only the search; Dijkstra/D* Lite cores return the explored set and `publish_explored` sends GridCells after the stopwatch.
-- `src/hexapod_controller/eski_sonuclar/` = frozen legacy CSVs in the old format (wall-clock timing, one row per replan, no run id), renamed `<date>_<who>_<course>[_algo].csv`, described in its README.md; planners no longer write them.
-- `test/test_planner_logging.py` (needs rclpy): fake noisy /odom walk to the goal → odometer within 10%, one Basari=1 mission row, plan rows share the run id.
+Grid model shared by the three grid searches (`planner_base`): 8-connected, no corner cutting, integer edge costs 1_000_000 / 1_414_214 (exact sums; D* Lite key comparisons broke with float last-digit differences), `octile` heuristic. `successors(occ, cell)` on `grid.tolist()`.
+
+`planner_base.PlannerBase(node_name, algorithm)`; a planner implements `plan(grid, start, goal) -> (world points start..goal or None, nodes)` and optional `publish_debug()` (after the stopwatch). `main()` = `run(Class)`.
+- Params (greenhouse defaults; maze values in `docs/01_running_simulation.md`): `resolution` 0.05, `map_size` 3.0, `inflation` 0.15 (disk), `min_scan_range` 0.1, `max_view_dist` 6.0, `clear_radius` 0.15, `goal_x/goal_y` 0.3/-0.6, `goal_tolerance` 0.1, `replan_interval` 1.0, `lookahead` 0.12 (0.25 cut corners: RRT* knees touched beds; maze keeps 0.25; leg clearance is measured with `scripts/ayak_payi_olc.py`, usage in its docstring), `sensor_timeout` 0.5, `block_stop_distance` 0.5, `publish_odom_tf` true. Compare algorithms only with identical params.
+- Inputs: pose only via `on_pose(x, y, yaw)` (sim: /odom, world frame; real robot: SLAM/localization pose), obstacles only via `integrate_rays(origin, angles, ranges)` (sim: /scan; a depth camera would feed the same). Rays clear the cells they cross, mark the end cell (`hits`), `grid` = disk-inflated `hits`; inf = free to max_view_dist; NaN / < min range ignored; out-of-map dropped. Cell centres via `grid_to_world`.
+- Threads: MultiThreadedExecutor(2); /odom + /scan + drive in one callback group, a 20 Hz `plan_tick` timer in another. Planning works on a grid snapshot with the robot's clear_radius disk (cell metric) freed; waits for pose + first scan; `mission_start_time` = first plan (None before); a robot already within 2 × goal_tolerance at start gets a warning, no mission, no row.
+- Stopwatch: `time.thread_time()` around `plan()` (CPU time of the planning thread). No time budget on any algorithm.
+- Drive (every /odom, 50 Hz): goal → stop + mission row; scan older than sensor_timeout → stop; no path → stop. Path follower: nearest point (progress never goes back, tracked only by the drive thread), target `lookahead` m further; |err|>0.4 rad → rotate 0.8, else v=0.35, w=1.5·err (walker scales to gait limits). `path_blocked`: a path cell free in the plan-time snapshot (`known`) that is now occupied, outside the robot's current clear disk → request replan (≥0.2 s apart), stop if within block_stop_distance. (Bug fixed 2026-12-25: measuring the robot's surroundings in metres here but in cells in planning caused an endless stop/replan loop next to beds.)
+- A plan that finishes after the goal was reached is discarded. Odometer (`gercek_gidilen_yol`): counts from the first plan, segment added once ≥0.1 m from last counted point.
+- `run()`: rclpy without its signal handler; SIGINT/SIGTERM → KeyboardInterrupt → Basari=0 row if not arrived, then executor shutdown (clean, no tracebacks).
+- TF: if `publish_odom_tf`, /odom header frame → child frame (`world → base_footprint`, URDF root). The old RRT* `odom → base_link` TF gave base_link two parents; removed.
+- Results, relative to CWD (run from `src/hexapod_controller/`), user = `ROSPIDER_USER` or `USER`: `gorev_<user>.csv` one row per mission `Deneme_ID,Zaman_Damgasi,Algoritma,Hedef_X,Hedef_Y,Basari,Toplam_Sure_s,Gidilen_Yol_m,Yeniden_Planlama,Medyan_Planlama_ms`; `planlama_<user>.csv` one row per plan `Deneme_ID,Algoritma,Hesaplama_Suresi_ms,Ziyaret_Edilen_Dugum,Yol_Uzunlugu_m` (nodes = expansions, RRT* = tree size). `Deneme_ID` = node start time.
+- `src/hexapod_controller/eski_sonuclar/` = frozen legacy CSVs in the old format (wall-clock timing, one row per replan, no run id), described in its README.md.
+- Tests (rclpy, container): `test_planner_cores.py` (no corner cutting, octile consistent, A* == Dijkstra cost, D* Lite == fresh A* while start and map change, D* Lite reuse, RRT* edges collision free, costs consistent after rewiring, no goal behind a wall, longer runs give shorter paths), `test_planner_skeleton.py` (ray clearing, out-of-map drop, waits for scan, stale scan/no path → stop, plan from inside inflation, new obstacle → replan/stop, progress monotonic, regression for the replan loop), `test_planner_logging.py` (noisy walk to goal → one mission row, odometer within 10%), `test_planner_grid.py` (default grid fits greenhouse).
+- Greenhouse results 2026-12-25 (one run each): A* 34.6 s, Dijkstra 34.6 s, D* Lite 34.7 s, RRT* 34.5 s; median plan 1.0 / 4.7 / 3.3 / 577 ms.
