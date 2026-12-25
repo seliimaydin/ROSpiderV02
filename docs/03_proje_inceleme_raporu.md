@@ -77,7 +77,7 @@ Arayüzsüz Gazebo’da ölçülen: ileri 0,076 m/s, 15 saniyede 0,02 rad yön s
 
 Dört planlayıcı 25 Aralık'tan beri tek bir ortak iskeleti (`planner_base.py`) ve aynı ayarları kullanıyor; algoritma dosyalarında yalnızca arama var. Aşağıdaki eski CSV bu düzeltmelerden önce toplandığı için algoritmaları adil sıralamıyor.
 
-**Ortak iskelet:** Varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1–6 m. Hepsi ROS parametresi. Lidar ışınının geçtiği hücreler boşaltılıyor, ucundaki hücre engel oluyor; harita dışındaki ölçümler atılıyor. Planlama ayrı iş parçacığında çalışıyor. Tarama eskirse, rota bulunamazsa ya da yakındaki rota yeni bir engelle kapanırsa robot duruyor. Sürüş: rotadaki en yakın noktadan 0,12 m ilerisine açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle.
+**Ortak iskelet:** Varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1–6 m. Hepsi ROS parametresi. Lidar ışınının ucundaki hücrenin engel puanı artıyor, geçtiği hücrelerinki azalıyor; puanı sıfırlanan hücre boş sayılıyor; harita dışındaki ölçümler atılıyor. Planlama ayrı iş parçacığında çalışıyor. Tarama eskirse, rota bulunamazsa ya da yakındaki rota yeni bir engelle kapanırsa robot duruyor. Sürüş: rotadaki en yakın noktadan 0,12 m ilerisine açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle.
 
 |  | A\* | Dijkstra | D\* Lite | RRT\* |
 | --- | --- | --- | --- | --- |
@@ -149,7 +149,7 @@ Simülasyon yolu yeni modelle de çalışıyor, ama CI olmaması her değişikli
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
 | Orta | Planlayıcılar paket olarak kurulmuyor, `python3 dosya.py` ile çalışıyor. CSV çalışma dizinine yazılıyor | `CMakeLists.txt`, planlayıcılar | `ros2 run` kullanılamıyor; yanlış klasörden çalıştırınca sonuç başka yere gidiyor |
 | Orta | Başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
-| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 70 pytest var (6 yürüyüş, 64 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
+| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 71 pytest var (6 yürüyüş, 65 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
 | Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | `nav_msgs` ve `numpy` bildirilmemiş, açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
 | Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; yalnızca start\_golem.sh çalışıyor |
 | Düşük | `src/` altında ikili dosyalar: 2 video (4,8 MB), TF ağacı PDF'i | `src/*.mp4`, `src/*.pdf` | Repo şişiyor; kaynak klasöründe yerleri yok |
@@ -208,11 +208,61 @@ Labirentte A\* 248 s'de hedefe vardı; diğer üçü yeni kodla labirentte denen
 
 Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan sonraki bir doğrulama koşusunda 1,6 cm'ye indi. Şişirme payı 0,15 m'de kaldı: 0,05 m'lik hücrelerle 0,20 m pay 0,45 m'lik geçitleri kapatıyor. Labirentte 0,12 m denenmedi, orada 0,25 m kullanılıyor.
 
-### 3. Tekrarlı deneyleri çalıştır ve veriyi topla
+### 3. Tekrarlı deneyleri çalıştır ve veriyi topla (25 Aralık'ta yapıldı)
 
-- Deneyleri çilek serasında yap. Bir koşu yaklaşık 40 s sürüyor; 4 algoritma × 10 koşu yarım saat civarı eder, labirentte saatler sürerdi.
-- Her algoritmayı aynı koşulda en az 10 kez çalıştıran bir betik yaz. Gazebo’yu arayüzsüz açıp robotu doğuran, walker’ı ve planlayıcıyı başlatıp hedefe varınca kapatan bir betik 19 Aralık testlerinde kullanıldı; repo’ya eklenebilir. Robotu başa almak için her koşuda Gazebo’yu yeniden başlatmak, `/reset_world` servisinden daha güvenilir olabilir.
-- Sonuçları ortalama ± standart sapma olarak raporla. Projenin asıl çıktısı bu adımda çıkıyor.
+Serada görev süresi dört algoritmada da neredeyse aynı çıkıyor, çünkü süreyi robotun yürüyüş hızı (en fazla 0,075 m/s) belirliyor. Bu yüzden adım üç deneye bölündü.
+
+**Deney 1: büyüyen haritalar (25 Aralık'ta yapıldı).** `planlayici_karsilastir.py`, dört algoritmayı aynı rastgele haritalarda Gazebo'suz çalıştırıyor. Hücre 0,05 m, boyut başına 30 harita. Medyan planlama süreleri (işlemci süresi):
+
+| Harita kenarı | A\* | Dijkstra | D\* Lite, ilk planlama | D\* Lite, robot ilerleyince | RRT\* (5.000 iterasyon) |
+| --- | --- | --- | --- | --- | --- |
+| 3 m | 2,5 ms | 7,3 ms | 8,6 ms | 0,5 ms | 641 ms |
+| 6 m | 11 ms | 29 ms | 42 ms | 6 ms | 534 ms |
+| 12 m | 44 ms | 121 ms | 139 ms | 6 ms | 403 ms |
+| 24 m | 172 ms | 562 ms | 640 ms | 10 ms | 30 haritanın 27'sinde rota yok |
+
+"Robot ilerleyince" sütununda harita yalnızca 1 cm'lik konum gürültüsü kadar değişiyor; A\* ve Dijkstra bu durumda da ilk planlama kadar sürüyor.
+
+- A\*, Dijkstra ve D\* Lite her haritada aynı uzunlukta rota buluyor. A\* ilk planlamada en hızlısı, Dijkstra ondan yaklaşık 3 kat yavaş.
+- D\* Lite'ın kazancı yeniden planlamada ve büyük haritada. Rotanın önüne yeni engel çıkınca 3 m'de A\*'dan yaklaşık 4 kat yavaş, 24 m'de yaklaşık 3 kat hızlı.
+- RRT\* 3 m'de ızgara algoritmalarından yaklaşık %6 kısa rota buluyor, çünkü 8 yönle sınırlı değil. 24 m'de 0,2 m adımla 3/30, 0,8 m adımla 19/30 haritada rota buluyor; büyük haritada ayarlanması gerekiyor.
+
+**Deney 2: kapanan geçit (25 Aralık'ta yapıldı).** Robot ana yoldayken hedef koridorunun ağzına kutu konuyor (`deney_kosusu.sh`, `engel_koy.py`). Algoritma başına 5 koşu, 20'si de hedefe vardı, tarhlara temas olmadı. Ortalama ± standart sapma:
+
+| | A\* | Dijkstra | D\* Lite | RRT\* |
+| --- | --- | --- | --- | --- |
+| Görev süresi | 55,4 ± 0,2 s | 55,8 ± 0,2 s | 55,8 ± 0,3 s | 57,1 ± 0,2 s |
+| Engel çıkınca planlama süresi | 1,4 ± 0,1 ms | 4,4 ± 0,6 ms | 8,2 ± 0,2 ms | 465 ± 22 ms |
+| Kutu konduktan yeni rotaya | 0,24 ± 0,09 s | 0,20 ± 0,07 s | 0,20 ± 0,00 s | 0,90 ± 0,19 s |
+| En küçük diz mesafesi (en kötü koşu) | 0,5 cm | 4,6 cm | 4,5 cm | 0,5 cm |
+
+- **Bulunan ve düzeltilen hata:** harita, engelin kenarını sıyıran tek bir ışınla engeli siliyordu; robot kapalı geçide dönüp duruyordu. Artık iyi görülmüş bir engel ancak 30 tarama (3 s) boyunca boş görünürse siliniyor (`forget_scans`). Eski davranışla yapılan üç kontrol koşusunun ikisi 180 s'de hedefe varamadı, üçünde de diz tarha değdi.
+- **Açık kalan:** A\* ve RRT\* bazı koşularda tarha 0,5 cm'ye kadar yaklaşıyor. Gerçek robottan önce bu pay artırılmalı.
+
+**Deney 3: normal sera koşuları (25 Aralık'ta yapıldı).** Algoritma başına 10 koşu, her koşuda Gazebo yeniden başlatıldı. 40 koşunun 40'ı hedefe vardı, tarhlara temas olmadı. Ortalama ± standart sapma:
+
+| | A\* | Dijkstra | D\* Lite | RRT\* |
+| --- | --- | --- | --- | --- |
+| Görev süresi | 35,3 ± 0,3 s | 36,0 ± 0,1 s | 36,0 ± 0,2 s | 36,2 ± 0,3 s |
+| Gerçekte yürünen yol | 2,18 ± 0,02 m | 2,23 ± 0,01 m | 2,23 ± 0,01 m | 2,19 ± 0,01 m |
+| Medyan planlama | 0,51 ± 0,02 ms | 1,68 ± 0,09 ms | 0,82 ± 0,05 ms | 504 ± 13 ms |
+| Koşudaki en uzun planlama | 0,9 ± 0,2 ms | 4,6 ± 1,1 ms | 7,6 ± 1,2 ms | 676 ± 12 ms |
+| En küçük diz mesafesi | 2,9 ± 0,9 cm | 5,1 ± 0,2 cm | 5,1 ± 0,2 cm | 3,3 ± 0,6 cm |
+| En küçük diz mesafesi, en kötü koşu | 0,8 cm | 4,7 cm | 4,6 cm | 1,9 cm |
+
+Dijkstra ve D\* Lite'ın tarhlardan daha uzak geçmesi algoritma üstünlüğü sayılmamalı: üç ızgara algoritması aynı uzunlukta rota arıyor ve büyük olasılıkla eşit rotalar arasından farklısını seçiyor.
+
+**Üç deneyin ortak sonucu:**
+
+- Bu boyuttaki bir serada algoritma seçimi görev süresini neredeyse değiştirmiyor (en çok 0,9 s fark).
+- **A\*** bu sera için en uygunu: planlaması en hızlı, kodu basit. Zayıf yanı tarhlara yakın geçmesi.
+- **D\* Lite** büyük alanda öne geçiyor: robot ilerlerken yeniden planlaması 24 m'lik haritada A\*'dan yaklaşık 15 kat hızlı.
+- **Dijkstra** A\* ile aynı uzunlukta rotayı yaklaşık 3 kat sürede buluyor; karşılaştırma tabanı olarak yararlı.
+- **RRT\*** bu iş için uygun değil: planlaması yaklaşık 1.000 kat uzun, görev süresinde kazancı yok.
+
+Deneylerin sınırı: 1. deneydeki haritalar rastgele, gerçek bir seranın düzeninde değil. Süreler Python koduna ait; başka bir dilde ya da işlemcide değişir. Labirent bu deneylere girmedi.
+
+Ham sonuçlar `src/hexapod_controller/sonuclar/` klasöründe.
 
 ### 4. Kodu toparla (veri toplandıktan sonra)
 
@@ -223,7 +273,7 @@ Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan 
 - Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.
-- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 70 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
+- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 71 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
 
 ### 5. Gerçek robot (basılan mwilmar gövdesi, MG90S servolar; 0–4’e paralel)
 

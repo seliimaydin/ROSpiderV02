@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Koşu sırasında bacakların ve gövdenin tarhlara/duvarlara en küçük gerçek mesafesini ölçer.
 
-Kullanım: python3 ayak_payi_olc.py <dunya.world> <iz.csv>   (Ctrl+C ya da kill ile durur, özeti yazar)
+Kullanım: python3 ayak_payi_olc.py <dunya.world> <iz.csv> [x,y,en,boy]   (Ctrl+C ya da kill ile durur, özeti yazar)
+[x,y,en,boy]: dünya dosyasında olmayan, koşu sırasında konan bir kutu (engel_koy.py).
 
 Konumlar Gazebo'nun /link_states konusundan gürültüsüz gelir; bunun için dünya dosyasının <world> etiketinde
   <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"><update_rate>50</update_rate></plugin>
@@ -124,6 +125,10 @@ class Meter:
 
 def main():
     world_file, trace = sys.argv[1:3]
+    boxes = load_boxes(world_file)
+    if len(sys.argv) > 3:
+        x, y, w, h = (float(v) for v in sys.argv[3].split(','))
+        boxes.append(('sonradan_konan', x, y, w / 2, h / 2))
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     # Sinyal yalnızca bayrak kaldırır: mesaj okunurken istisna fırlatmak özetin yazılmasını engelliyordu
     stop = []
@@ -133,7 +138,7 @@ def main():
     with open(trace, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['t', 'x', 'y', 'yaw', 'merkez_m', 'ayak_m', 'diz_m', 'coxa_m', 'govde_m'])
-        meter = Meter(node, load_boxes(world_file), w)
+        meter = Meter(node, boxes, w)
         while not stop:
             rclpy.spin_once(node, timeout_sec=0.2)
     print(json.dumps(dict(meter.best, ornek=meter.samples), ensure_ascii=False))

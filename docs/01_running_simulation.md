@@ -172,6 +172,7 @@ Tüm planner'lar aynı şekilde çalışır. Terminal 3'te dosya adını değiş
 | `clear_radius` | 0.15 | 0.3 | Her planlamada robot çevresinde temizlenen alan (m) |
 | `goal_tolerance` | 0.1 | 0.4 | Hedefe bu kadar yaklaşınca varılmış sayılır (m) |
 | `max_view_dist` | 6.0 | 6.0 | Lidar ölçümlerinin kullanıldığı en uzak mesafe (m) |
+| `forget_scans` | 30 | 30 | İyi görülmüş bir engelin haritadan silinmesi için içinden boş geçilmesi gereken tarama sayısı (10 Hz lidarda 3 s). 1 yapılırsa tek ışın engeli siler ve robot kapalı bir geçide dönüp durabilir |
 | `replan_interval` | 1.0 | 1.0 | Düzenli yeniden planlama aralığı (s, simülasyon saati) |
 | `lookahead` | 0.12 | 0.25 | Robotun rotada en yakın noktasından bu kadar ilerideki nokta hedeflenir (m). Büyüdükçe robot köşeleri keser; serada 0.25 ile dizi tarha değdi |
 | `sensor_timeout` | 0.5 | 0.5 | Lidar bu süre gelmezse robot durur (s) |
