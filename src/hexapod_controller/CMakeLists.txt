@@ -82,6 +82,15 @@ install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
 
+# Python düğümleri: ros2 run / ros2 launch ile çalışır (simülasyon). İki modül yanlarında durmalı, import edilirler
+install(PROGRAMS
+  walker.py astar_planner.py dijkstra_planner.py dlite_planner.py rrtstar_planner.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+install(FILES gait_core.py planner_base.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 # 6. Export İşlemleri (Diğer paketlerin bu kütüphaneleri görebilmesi için)
 ament_export_include_directories(include)
 ament_export_libraries(control_lib gait_lib ik_lib servo_driver_lib)

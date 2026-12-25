@@ -66,7 +66,7 @@ distrobox enter rospider          # 22.04 ortamına girer (terminal istemi deği
 cd ~/.../ROSpiderV02
 colcon build --symlink-install
 source install/setup.bash
-./src/hexapod_controller/scripts/start_golem.sh
+ros2 launch hexapod_controller sim.launch.py planner:=astar
 ```
 
 Kod düzenleme (VS Code, git vb.) ana sistemde normal şekilde yapılır. Container yalnızca derlemek ve çalıştırmak içindir. İkisi aynı klasörü görür.

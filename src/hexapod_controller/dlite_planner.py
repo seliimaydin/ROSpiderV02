@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """D* Lite (Koenig & Likhachev 2002, optimize edilmiş sürüm) 8 komşulu ızgarada.
 
 Arama hedeften robota doğru yapılır ve durum (g, rhs, öncelik kuyruğu, km) planlamalar arasında

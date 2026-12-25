@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Dijkstra (1959) 8 komşulu ızgarada: sezgiselsiz, hedef genişletilince durur.
 
 Her hücre en fazla bir kez genişletilir; bulunan rota en kısadır. Keşfedilen hücreler RViz'e

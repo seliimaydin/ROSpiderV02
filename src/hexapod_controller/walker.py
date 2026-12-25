@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """ROS shell around gait_core: /cmd_vel in, joint trajectories out, at 50 Hz.
 
 In simulation this node stands in for the gait that will run on the robot's
@@ -6,7 +7,10 @@ velocity command, stop when commands stop coming, and step the gait at a fixed r
 Gait parameters are ROS parameters, e.g.:
     python3 walker.py --ros-args -p period:=1.0 -p step_height:=0.025
 """
+import signal
+
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from builtin_interfaces.msg import Duration
@@ -65,11 +69,13 @@ def main():
 
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)   # ros2 launch repeats Ctrl+C while we clean up
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():                                 # Ctrl+C may have shut the context down already
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

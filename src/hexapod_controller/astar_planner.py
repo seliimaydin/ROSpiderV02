@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """A* (Hart, Nilsson, Raphael 1968) 8 komşulu ızgarada, octile sezgiseliyle.
 
 Sezgisel tutarlı olduğu için her hücre en fazla bir kez genişletilir ve bulunan rota en kısadır.
