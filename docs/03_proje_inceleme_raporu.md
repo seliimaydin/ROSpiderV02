@@ -149,7 +149,7 @@ Simülasyon yolu yeni modelle de çalışıyor, ama CI olmaması her değişikli
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
 | Orta | Planlayıcılar paket olarak kurulmuyor, `python3 dosya.py` ile çalışıyor. CSV çalışma dizinine yazılıyor | `CMakeLists.txt`, planlayıcılar | `ros2 run` kullanılamıyor; yanlış klasörden çalıştırınca sonuç başka yere gidiyor |
 | Orta | Başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
-| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 69 pytest var (6 yürüyüş, 63 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
+| Orta | Lint ve CI yok; testler elle çalıştırılıyor | Tüm repo | 70 pytest var (6 yürüyüş, 64 planlayıcı), ama biri elle çalıştırmazsa kırılan bir şey ancak simülasyonda fark ediliyor |
 | Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | `nav_msgs` ve `numpy` bildirilmemiş, açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
 | Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; yalnızca start\_golem.sh çalışıyor |
 | Düşük | `src/` altında ikili dosyalar: 2 video (4,8 MB), TF ağacı PDF'i | `src/*.mp4`, `src/*.pdf` | Repo şişiyor; kaynak klasöründe yerleri yok |
@@ -223,7 +223,7 @@ Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan 
 - Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.
-- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 69 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
+- GitHub Actions'ta `colcon build` ve `pytest` çalışsın. 70 pytest zaten var (`src/hexapod_controller/test/`); eksik olan yalnızca CI.
 
 ### 5. Gerçek robot (basılan mwilmar gövdesi, MG90S servolar; 0–4’e paralel)
 

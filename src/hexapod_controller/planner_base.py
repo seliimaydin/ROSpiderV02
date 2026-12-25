@@ -245,6 +245,13 @@ class PlannerBase(Node):
     def plan_tick(self):
         if self.goal_reached or self.pos is None or self.last_scan_time is None:
             return
+        # Önceki koşudan hedefte kalmış robot: görev başlatılmaz, yoksa 0 saniyelik "başarılı" satır yazılır.
+        # Robot toleransın hemen içinde durduğu ve /odom gürültülü olduğu için sınır toleransın iki katı.
+        if self.mission_start_time is None and \
+                math.hypot(self.target[0] - self.pos[0], self.target[1] - self.pos[1]) < 2 * self.goal_tolerance:
+            self.get_logger().warn("Robot zaten hedefte; görev başlatılmadı. Gazebo'yu yeniden başlatın.",
+                                   throttle_duration_sec=5.0)
+            return
         now = self.now()
         if self.last_plan_time is not None:
             since = now - self.last_plan_time

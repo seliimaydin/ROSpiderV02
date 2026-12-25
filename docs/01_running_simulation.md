@@ -114,7 +114,7 @@ python3 astar_planner.py
 
 Her kişi sonuçlarını kendi dosyalarına yazar. Böylece iki kişi aynı dosyaya satır ekleyip git'te çakışma yaşamaz. İki dosya vardır:
 
-* `gorev_<kullanıcı>.csv`: **görev başına bir satır**. Algoritmaları karşılaştırırken bu dosyayı kullanın. Sütunlar: `Deneme_ID`, `Zaman_Damgasi`, `Algoritma`, `Hedef_X`, `Hedef_Y`, `Basari` (1 = hedefe vardı, 0 = hedefe varmadan Ctrl+C ile kapatıldı), `Toplam_Sure_s`, `Gidilen_Yol_m`, `Yeniden_Planlama` (sayı), `Medyan_Planlama_ms`.
+* `gorev_<kullanıcı>.csv`: **görev başına bir satır**. Algoritmaları karşılaştırırken bu dosyayı kullanın. Sütunlar: `Deneme_ID`, `Zaman_Damgasi`, `Algoritma`, `Hedef_X`, `Hedef_Y`, `Basari` (1 = hedefe vardı, 0 = hedefe varmadan Ctrl+C ile kapatıldı), `Toplam_Sure_s`, `Gidilen_Yol_m`, `Yeniden_Planlama` (sayı), `Medyan_Planlama_ms`. Planlayıcı başladığında robot zaten hedefteyse satır yazılmaz ve uyarı verilir; her koşudan önce Gazebo'yu yeniden başlatın.
 * `planlama_<kullanıcı>.csv`: her yeniden planlamada (saniyede bir) bir satır: `Deneme_ID`, `Algoritma`, `Hesaplama_Suresi_ms`, `Ziyaret_Edilen_Dugum`, `Yol_Uzunlugu_m`. `Deneme_ID` iki dosyada aynıdır, bir görevin planlamalarını bununla bulursunuz.
 
 Ölçümle ilgili notlar:

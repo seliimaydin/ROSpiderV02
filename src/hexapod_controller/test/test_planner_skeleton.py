@@ -167,3 +167,14 @@ def test_path_planned_next_to_a_wall_is_not_reported_blocked(node):
         node.replan_requested = False
         node.on_pose(x, y, 0.0)
         assert not node.replan_requested, (x, y)
+
+
+def test_no_mission_when_started_at_the_goal(node, tmp_path):
+    # Robot left at the goal by the previous planner (it stops just inside goal_tolerance; odom noise 1 cm)
+    rays(node, (0.0, 0.0), [0.0], [INF])
+    for d in (0.099, 0.112, 0.085, 0.108, 0.095):
+        node.on_pose(node.target[0] + d, node.target[1], 0.0)
+        node.plan_tick()
+    assert node.mission_start_time is None and not node.goal_reached
+    assert all(stopped(t) for t in node.sent)
+    assert not list(tmp_path.glob('gorev_*.csv'))
