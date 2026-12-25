@@ -178,3 +178,16 @@ def test_no_mission_when_started_at_the_goal(node, tmp_path):
     assert node.mission_start_time is None and not node.goal_reached
     assert all(stopped(t) for t in node.sent)
     assert not list(tmp_path.glob('gorev_*.csv'))
+
+
+def test_grazing_rays_do_not_erase_a_well_seen_obstacle(node):
+    # The robot turns away from a box: rays pass through the edge cell but no longer hit it
+    cell = node.world_to_grid(0.5, 0.0)
+    for _ in range(100):
+        rays(node, (0.0, 0.0), [0.0], [0.5])
+    for _ in range(10):
+        rays(node, (0.0, 0.0), [0.0], [1.0])
+    assert node.hits[cell] and node.grid[cell] == 1
+    for _ in range(node.forget_scans):                                    # really gone: forgotten in the end
+        rays(node, (0.0, 0.0), [0.0], [1.0])
+    assert not node.hits[cell] and node.grid[cell] == 0

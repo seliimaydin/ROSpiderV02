@@ -92,6 +92,8 @@ class PlannerBase(Node):
         self.clear_cells = int(round(self.declare_parameter('clear_radius', 0.15).value / self.res))
         self.target = (self.declare_parameter('goal_x', 0.3).value, self.declare_parameter('goal_y', -0.6).value)
         self.goal_tolerance = self.declare_parameter('goal_tolerance', 0.1).value
+        # İyi görülmüş bir engelin silinmesi için, içinden boş geçilmesi gereken tarama sayısı (lidar 10 Hz: 3 s)
+        self.forget_scans = self.declare_parameter('forget_scans', 30).value
         # Planlama ve sürüş
         self.replan_interval = self.declare_parameter('replan_interval', 1.0).value
         # Uzun lookahead köşeyi kestirir: 0,25 m'de RRT* koşularında robotun dizi tarha değdi (ayak_payi_olc.py)
@@ -100,7 +102,9 @@ class PlannerBase(Node):
         self.block_stop_dist = self.declare_parameter('block_stop_distance', 0.5).value
         self.publish_odom_tf = self.declare_parameter('publish_odom_tf', True).value
 
-        # Harita: ham engel hücreleri (hits) ve robot izine göre büyütülmüş harita (grid, 1 = dolu)
+        # Harita: engel kanıtı (score), ham engel hücreleri (hits = score > 0) ve robot izine göre büyütülmüş
+        # harita (grid, 1 = dolu)
+        self.score = np.zeros((self.width, self.width), dtype=int)
         self.hits = np.zeros((self.width, self.width), dtype=bool)
         self.grid = np.zeros((self.width, self.width), dtype=np.uint8)
         self.map_lock = threading.Lock()
@@ -213,7 +217,9 @@ class PlannerBase(Node):
     def integrate_rays(self, origin, angles, ranges):
         """Engellerin tek giriş noktası: origin'den angles yönlerinde ölçülen ranges mesafeleri.
 
-        Işın boyunca geçilen hücreler boşaltılır (harita unutabilir), ışının ucundaki hücre engel olur.
+        Işının ucundaki hücre engel olur, puanı her taramada 1 artar (en çok forget_scans). Işının geçtiği
+        hücrenin puanı 1 azalır, 0'da hücre boşalır. Tek ışınla silinseydi, robot yana saparken engelin
+        kenarını sıyıran ışınlar onu unutturur ve robot kapalı geçide dönüp dururdu.
         inf = görüş mesafesinde engel yok; NaN ve min_scan_range altı yok sayılır. Harita dışı atılır.
         """
         ox, oy = origin
@@ -237,8 +243,14 @@ class PlannerBase(Node):
             return gx[m], gy[m]
 
         with self.map_lock:
-            self.hits[cells(fx, fy)] = False
-            self.hits[cells(hx, hy)] = True
+            hit_cells = np.zeros_like(self.hits)
+            hit_cells[cells(hx, hy)] = True
+            passed = np.zeros_like(self.hits)
+            passed[cells(fx, fy)] = True
+            self.score[passed & ~hit_cells] -= 1
+            self.score[hit_cells] += 1
+            np.clip(self.score, 0, self.forget_scans, out=self.score)
+            self.hits = self.score > 0
             self.grid = inflate(self.hits, self.inflation_cells).astype(np.uint8)
 
     # ------------------------------------------------------------------ planlama (ayrı iş parçacığı)
