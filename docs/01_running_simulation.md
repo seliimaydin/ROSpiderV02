@@ -20,7 +20,7 @@ Robotu yürütmek için **3 parçanın aynı anda** çalışması gerekir:
 |---|---|
 | **Gazebo** (`start_golem.sh`) | Çilek serası parkurunu (ya da labirenti) ve robotu açar, eklem kontrolcülerini yükler, konum (`/odom`) ve lidar (`/scan`) verisi yayınlar. |
 | **`walker.py`** | `/cmd_vel` hız komutunu 18 bacak eklemi için açı komutlarına çevirir. **Bu çalışmazsa robot hareket etmez.** |
-| **Planner** | Konumu ve lidarı okur, hedefe giden yolu planlar, `/cmd_vel` ile "ileri git / dön" komutları gönderir. |
+| **Planner** | Konumu ve lidarı okur, hedefe giden yolu planlar, `/cmd_vel` ile "ileri git / dön" komutları gönderir. Dört planner'ın ortak kısmı (harita, güvenlik, sürüş, kayıt) `planner_base.py`'dedir; algoritma dosyalarında yalnızca arama vardır. |
 
 Her parça ayrı bir terminalde çalışır.
 
@@ -119,10 +119,11 @@ Her kişi sonuçlarını kendi dosyalarına yazar. Böylece iki kişi aynı dosy
 
 Ölçümle ilgili notlar:
 
-* Süreler **simülasyon saatiyle** ölçülür (`use_sim_time`). Gazebo gerçek zamandan yavaş çalışsa da sonuçlar karşılaştırılabilir.
-* `Hesaplama_Suresi_ms` yalnızca aramayı ölçer; RViz'e gönderilen görselleştirme mesajları kronometrenin dışındadır.
+* Görev süresi **simülasyon saatiyle** ölçülür (`use_sim_time`). Gazebo gerçek zamandan yavaş çalışsa da sonuçlar karşılaştırılabilir.
+* `Hesaplama_Suresi_ms` yalnızca aramayı ölçer ve planlama iş parçacığının **işlemci süresidir** (`time.thread_time`). Planlama ayrı bir iş parçacığında çalışır (robot bu sırada sürülmeye devam eder); diğer iş parçacığının araları ve RViz'e gönderilen görselleştirme mesajları süreye karışmaz. Hiçbir algoritmaya süre sınırı konmaz: algoritma ne kadar sürüyorsa o ölçülür.
+* `Ziyaret_Edilen_Dugum`: A\*, Dijkstra ve D\* Lite için o planlamada genişletilen hücre sayısı (D\* Lite harita değişmediyse 0'a yakın olabilir, çünkü önceki aramayı onarır); RRT\* için ağaçtaki düğüm sayısı.
 * `Gidilen_Yol_m`: `/odom` gürültülü olduğu için konum her 0,1 m'de bir toplanır. Sonuç gerçek mesafeden yaklaşık %1 kısa çıkar, koşudan koşuya ±%4 değişir.
-* Bir koşuyu hedefe varmadan bitirmek isterseniz planner'ı **Ctrl+C** ile (SIGINT) kapatın; `Basari=0` satırı yazılır. `kill -9` ile kapatılırsa satır yazılmaz.
+* Bir koşuyu hedefe varmadan bitirmek isterseniz planner'ı **Ctrl+C** (SIGINT) ya da `kill` (SIGTERM) ile kapatın; `Basari=0` satırı yazılır. `kill -9` ile kapatılırsa satır yazılmaz.
 
 Diğer kurallar:
 
@@ -137,6 +138,13 @@ Diğer kurallar:
 
 * Robot çilek serasında sol kenar koridordaki **(-0.9, 0.75)** noktasından başlar, ana yoldan geçip alt bloktaki 2. ve 3. tarh sırasının arasındaki **(0.3, -0.6)** hedefine yürür (en kısa rota yaklaşık 2.5 m, iki dönüş). Sera 2.25 × 2.85 m; altı tarhın hiçbiri duvara değmez, her tarhın çevresinde 0.45 m yol vardır. Tarhlar 20 cm görünür ama lidar yukarıda olduğu için üstlerinde 0.7 m yüksekliğinde görünmez bir çarpışma kutusu vardır.
 * Hedefe 0.1 m yaklaşınca durur, Terminal 3'e sonuçları (süre, mesafe vb.) yazar ve `gorev_<kullanıcı>.csv` dosyasına bir satır ekler.
+
+**Planner'ın güvenlik kuralları** (dördünde aynı):
+
+* İlk lidar taraması gelmeden planlamaz ve robotu yürütmez. Tarama `sensor_timeout` (0.5 s) süresince gelmezse robot durur.
+* Rota bulunamazsa robot durur ve her `replan_interval` (1 s) yeniden dener. Eski rotayla yürümeye devam etmez.
+* Yürüdüğü rotada, rota çizildiğinde boş olan bir hücre sonradan dolarsa hemen yeniden planlanır; o engel `block_stop_distance` (0.5 m) mesafeden yakınsa robot yeni rota gelene kadar durur.
+* Harita unutabilir: lidar ışınının geçtiği hücreler boşaltılır, yalnızca ışının ucu engel olur. Harita dışına düşen ölçümler atılır.
 
 ---
 
@@ -163,6 +171,23 @@ Tüm planner'lar aynı şekilde çalışır. Terminal 3'te dosya adını değiş
 | `min_scan_range` | 0.1 | 0.6 | Bundan yakın lidar noktaları yok sayılır (m) |
 | `clear_radius` | 0.15 | 0.3 | Her planlamada robot çevresinde temizlenen alan (m) |
 | `goal_tolerance` | 0.1 | 0.4 | Hedefe bu kadar yaklaşınca varılmış sayılır (m) |
+| `max_view_dist` | 6.0 | 6.0 | Lidar ölçümlerinin kullanıldığı en uzak mesafe (m) |
+| `replan_interval` | 1.0 | 1.0 | Düzenli yeniden planlama aralığı (s, simülasyon saati) |
+| `lookahead` | 0.25 | 0.25 | Robotun rotada en yakın noktasından bu kadar ilerideki nokta hedeflenir (m) |
+| `sensor_timeout` | 0.5 | 0.5 | Lidar bu süre gelmezse robot durur (s) |
+| `block_stop_distance` | 0.5 | 0.5 | Rotadaki yeni engel bundan yakınsa robot durur (m) |
+| `publish_odom_tf` | true | true | `/odom`'dan `world → base_footprint` TF'ini yayınlar (RViz için). Gerçek robotta odometri kaynağı yayınlıyorsa `false` |
+
+RRT\*'a özel parametreler:
+
+| Parametre | Varsayılan | Anlamı |
+|---|---|---|
+| `rrt_iterations` | 5000 | Her planlamadaki iterasyon sayısı (ilk temasta durmaz). Serada ölçüldü: 5000'de rota 2.15–2.20 m, 8000'e göre yalnızca %0.6 uzun |
+| `rrt_step` | 0.2 | Ağacın bir adımda en fazla uzadığı mesafe (η, m) |
+| `rrt_goal_bias` | 0.05 | Örneklerin hedef noktası olma olasılığı (OMPL varsayılanı) |
+| `seed` | -1 | Rastgelelik tohumu; -1 her koşuda farklı, ≥ 0 tekrarlanabilir |
+
+Labirent seradan yaklaşık 45 kat geniş olduğu için RRT\* orada daha fazla iterasyon ister (`rrt_iterations` ve `rrt_step` artırılmalı). Labirent için uygun değerler henüz ölçülmedi.
 
 Labirentte çalıştırmak için (değerleri ondalıklı yazın, `4` değil `4.0`):
 

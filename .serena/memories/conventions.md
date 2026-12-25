@@ -2,7 +2,7 @@
 
 ## Code
 - Python nodes: one `rclpy` Node class per script + `main()`; no type hints/docstrings; Turkish comments, log messages and some identifiers (e.g. `gercek_gidilen_yol`, `eski_konum`) — keep the surrounding language when editing.
-- Planner files are copy-paste siblings (see `mem:hexapod_controller/core`); cross-cutting changes (CSV, drive logic, grid, target) must be applied to all four grid/sample planners.
+- Planners share `planner_base.py` (see `mem:hexapod_controller/core`); cross-cutting changes (CSV, drive logic, grid, target, safety) go there, never copied into a planner file.
 - Joint naming in active model: `<coxa|femur|tibia>_joint_<RF|LF|RM|LM|RR|LR>`.
 
 ## Git (see docs/02_github_workflow.md)

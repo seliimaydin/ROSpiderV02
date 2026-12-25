@@ -49,7 +49,7 @@ The test: Every changed line should trace directly to the user's request.
 Transform tasks into verifiable goals, using the project's checks (Serena memory `task_completion`). The repo has no test suite or CI; do not set one up unless asked. When pure logic changes (path search cores, `world_to_grid`, IK math), a small pytest on a toy grid that needs no Gazebo is welcome: put it in `src/hexapod_controller/test/`.
 - "Fix the walker" → "Robot reaches the goal in the sim, where it failed before"
 - "Fix a path search bug" → "A small pytest reproduces it on a toy grid, then passes"
-- "Change a planner" → "`py_compile` passes and a sim run reaches (4, 4) with a CSV row appended"
+- "Change a planner" → "pytest passes and a greenhouse sim run reaches (0.3, -0.6) with a `gorev_<user>.csv` row appended"
 - "Edit xacro/launch/yaml/C++" → "`colcon build --symlink-install` succeeds and the sim still starts"
 
 For multi-step tasks, state a brief plan:
@@ -69,6 +69,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - Project knowledge lives in Serena memories (`.serena/memories/`); start from `core`. When architecture or workflow changes, update the affected memory in the same PR.
 - ROS 2 Humble runs only inside the `rospider` distrobox container: build and run there, edit and use git on the host.
-- The four planners in `src/hexapod_controller/` (`astar`, `dijkstra`, `dlite`, `rrtstar`; not `odom_brute_force.py`) are copy-paste siblings. Shared parts: `world_to_grid`, `scan_cb`, `odom_cb`, `execute_drive`, `publish_path`, grid/target settings in `__init__`, the CSV block in `replan`, `write_mission_row`, and `main`. Algorithm cores (`astar`, `dijkstra`, `dstar_lite_core`, `rrt_star`) differ per file. A change to a shared part goes to all of them: list the files and the change before editing. This is the one exception to "Surgical Changes".
+- The four planners in `src/hexapod_controller/` (`astar`, `dijkstra`, `dlite`, `rrtstar`; not `odom_brute_force.py`) share one skeleton, `planner_base.py` (map, safety, path following, planning thread, logging); each planner file holds only its search (`astar`, `dijkstra`, `DStarLite`, `rrt_star`) and `plan()`. Change shared behaviour in `planner_base.py`, not in a planner file. Keep the cores as in their papers (A*, Dijkstra, D* Lite: Koenig & Likhachev 2002; RRT*: Karaman & Frazzoli 2011) and keep `test_planner_cores.py` passing.
 - Never run the C++ `hexapod_controller_node` together with `walker.py` in simulation.
 - Git: no direct pushes to `main`; branch + PR. English Conventional Commits, proposed to the user before committing. Commit only your own result CSVs (`gorev_<user>.csv`, `planlama_<user>.csv`).
