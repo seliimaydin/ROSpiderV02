@@ -77,13 +77,13 @@ Arayüzsüz Gazebo’da ölçülen: ileri 0,076 m/s, 15 saniyede 0,02 rad yön s
 
 Dört planlayıcı 25 Aralık'tan beri tek bir ortak iskeleti (`planner_base.py`) ve aynı ayarları kullanıyor; algoritma dosyalarında yalnızca arama var. Aşağıdaki eski CSV bu düzeltmelerden önce toplandığı için algoritmaları adil sıralamıyor.
 
-**Ortak iskelet:** Varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1–6 m. Hepsi ROS parametresi. Lidar ışınının geçtiği hücreler boşaltılıyor, ucundaki hücre engel oluyor; harita dışındaki ölçümler atılıyor. Planlama ayrı iş parçacığında çalışıyor. Tarama eskirse, rota bulunamazsa ya da yakındaki rota yeni bir engelle kapanırsa robot duruyor. Sürüş: rotadaki en yakın noktadan 0,25 m ilerisine açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle.
+**Ortak iskelet:** Varsayılanlar çilek serası için: 3 × 3 m harita, 0,05 m çözünürlük, 0,15 m şişirme, lidar 0,1–6 m. Hepsi ROS parametresi. Lidar ışınının geçtiği hücreler boşaltılıyor, ucundaki hücre engel oluyor; harita dışındaki ölçümler atılıyor. Planlama ayrı iş parçacığında çalışıyor. Tarama eskirse, rota bulunamazsa ya da yakındaki rota yeni bir engelle kapanırsa robot duruyor. Sürüş: rotadaki en yakın noktadan 0,12 m ilerisine açı hatası 0,4 rad'dan büyükse yerinde dön, değilse ilerle.
 
 |  | A\* | Dijkstra | D\* Lite | RRT\* |
 | --- | --- | --- | --- | --- |
 | Arama | 8 komşulu ızgara, octile sezgiseli | 8 komşulu ızgara, sezgisel yok | Hedeften robota, artımlı (Koenig ve Likhachev 2002) | Örnekleme, 5.000 iterasyon, adım en fazla 0,2 m (Karaman ve Frazzoli 2011) |
 | Yeniden planlama aralığı | 1 s | 1 s | 1 s | 1 s |
-| İleri bakış | 0,25 m | 0,25 m | 0,25 m | 0,25 m |
+| İleri bakış | 0,12 m | 0,12 m | 0,12 m | 0,12 m |
 | Görev süresi saati | Simülasyon saati | Simülasyon saati | Simülasyon saati | Simülasyon saati |
 | "Düğüm" metriği | Genişletilen hücre | Genişletilen hücre | O planlamada genişletilen hücre | Ağaçtaki düğüm sayısı |
 | RViz çıktısı (TF hepsinde `world → base_footprint`) | `/planned_path` | + `/dijkstra_explored` | + `/dstar_explored` | + `/rrt_tree` |
@@ -186,7 +186,7 @@ Sıra bağımlılığa göre kuruldu ve iki hat var. Simülasyon hattında (0–
 - **İncelemede bulunup giderilen güvenlik sorunları:** rota bulunamayınca eski rotayla yürüme, lidar verisi olmadan yürüme, engelleri hiç unutmayan harita, planlama sürerken sürüşün durması.
 - **Geliştirme sırasında çıkan iki hata:** D\* Lite anahtarlarındaki kayan nokta farkları aramayı erken durduruyordu; kenar maliyetleri tamsayı yapıldı. Robotun çevresi planlamada ve engel kontrolünde farklı ölçüldüğü için robot tarh yanında durup sürekli yeniden planlıyordu; ölçü birleştirildi ve regresyon testi eklendi.
 
-Serada birer koşu, dördü de hedefe vardı:
+Serada birer koşu, dördü de hedefe vardı (ileri bakış bu koşularda 0,25 m idi):
 
 | Algoritma | Görev süresi | Medyan planlama (işlemci süresi) |
 | --- | --- | --- |
@@ -195,7 +195,18 @@ Serada birer koşu, dördü de hedefe vardı:
 | D\* Lite | 34,6 s | 3,5 ms |
 | RRT\* | 34,3 s | 593 ms |
 
-Labirentte A\* 248 s'de hedefe vardı; diğer üçü yeni kodla labirentte denenmedi. D\* Lite'ın bu küçük haritada A\*'dan yavaş kalmasının olası nedeni, gürültülü konum yüzünden engel kenarlarındaki hücrelerin her taramada değişmesi; bu ölçülmedi. Şişirme payının (0,15 m) ayak ucu yarıçapına (0,165 m'ye kadar) yetip yetmediği de henüz ölçülmedi.
+Labirentte A\* 248 s'de hedefe vardı; diğer üçü yeni kodla labirentte denenmedi. D\* Lite'ın bu küçük haritada A\*'dan yavaş kalmasının olası nedeni, gürültülü konum yüzünden engel kenarlarındaki hücrelerin her taramada değişmesi; bu ölçülmedi.
+
+**Bacakların tarhlara mesafesi (25 Aralık'ta ölçüldü):** `ayak_payi_olc.py`, diz ve ayakların tarhlara gerçek mesafesini Gazebo'dan hesaplıyor. İleri bakış 0,25 m iken robot köşeleri kesiyordu ve üç RRT\* koşusunun üçünde diz tarha değdi. 0,12 m'de 12 koşunun hiçbirinde temas olmadı. Üçer koşudaki en küçük diz mesafesi:
+
+| Algoritma | İleri bakış 0,25 m | İleri bakış 0,12 m |
+| --- | --- | --- |
+| A\* | 1,7 cm | 1,5 cm |
+| Dijkstra | 1,5 cm | 4,1 cm |
+| D\* Lite | 1,8 cm | 5,0 cm |
+| RRT\* | 0 (temas) | 2,3 cm |
+
+Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan sonraki bir doğrulama koşusunda 1,6 cm'ye indi. Şişirme payı 0,15 m'de kaldı: 0,05 m'lik hücrelerle 0,20 m pay 0,45 m'lik geçitleri kapatıyor. Labirentte 0,12 m denenmedi, orada 0,25 m kullanılıyor.
 
 ### 3. Tekrarlı deneyleri çalıştır ve veriyi topla
 

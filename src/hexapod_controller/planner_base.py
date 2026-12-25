@@ -82,7 +82,7 @@ class PlannerBase(Node):
 
         # Harita ve hedef ayarları; varsayılanlar çilek serası (greenhouse.world) içindir.
         # Labirent (maze.world) için: -p map_size:=20.0 -p resolution:=0.1 -p inflation:=0.5 -p min_scan_range:=0.6
-        #   -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0
+        #   -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0 -p lookahead:=0.25
         self.res = self.declare_parameter('resolution', 0.05).value
         self.width = int(round(self.declare_parameter('map_size', 3.0).value / self.res))
         self.offset = self.width * self.res / 2
@@ -94,7 +94,8 @@ class PlannerBase(Node):
         self.goal_tolerance = self.declare_parameter('goal_tolerance', 0.1).value
         # Planlama ve sürüş
         self.replan_interval = self.declare_parameter('replan_interval', 1.0).value
-        self.lookahead = self.declare_parameter('lookahead', 0.25).value
+        # Uzun lookahead köşeyi kestirir: 0,25 m'de RRT* koşularında robotun dizi tarha değdi (ayak_payi_olc.py)
+        self.lookahead = self.declare_parameter('lookahead', 0.12).value
         self.sensor_timeout = self.declare_parameter('sensor_timeout', 0.5).value
         self.block_stop_dist = self.declare_parameter('block_stop_distance', 0.5).value
         self.publish_odom_tf = self.declare_parameter('publish_odom_tf', True).value

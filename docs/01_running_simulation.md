@@ -173,7 +173,7 @@ Tüm planner'lar aynı şekilde çalışır. Terminal 3'te dosya adını değiş
 | `goal_tolerance` | 0.1 | 0.4 | Hedefe bu kadar yaklaşınca varılmış sayılır (m) |
 | `max_view_dist` | 6.0 | 6.0 | Lidar ölçümlerinin kullanıldığı en uzak mesafe (m) |
 | `replan_interval` | 1.0 | 1.0 | Düzenli yeniden planlama aralığı (s, simülasyon saati) |
-| `lookahead` | 0.25 | 0.25 | Robotun rotada en yakın noktasından bu kadar ilerideki nokta hedeflenir (m) |
+| `lookahead` | 0.12 | 0.25 | Robotun rotada en yakın noktasından bu kadar ilerideki nokta hedeflenir (m). Büyüdükçe robot köşeleri keser; serada 0.25 ile dizi tarha değdi |
 | `sensor_timeout` | 0.5 | 0.5 | Lidar bu süre gelmezse robot durur (s) |
 | `block_stop_distance` | 0.5 | 0.5 | Rotadaki yeni engel bundan yakınsa robot durur (m) |
 | `publish_odom_tf` | true | true | `/odom`'dan `world → base_footprint` TF'ini yayınlar (RViz için). Gerçek robotta odometri kaynağı yayınlıyorsa `false` |
@@ -192,7 +192,7 @@ Labirent seradan yaklaşık 45 kat geniş olduğu için RRT\* orada daha fazla i
 Labirentte çalıştırmak için (değerleri ondalıklı yazın, `4` değil `4.0`):
 
 ```bash
-python3 astar_planner.py --ros-args -p map_size:=20.0 -p resolution:=0.1 -p inflation:=0.5 -p min_scan_range:=0.6 -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0
+python3 astar_planner.py --ros-args -p map_size:=20.0 -p resolution:=0.1 -p inflation:=0.5 -p min_scan_range:=0.6 -p clear_radius:=0.3 -p goal_tolerance:=0.4 -p goal_x:=4.0 -p goal_y:=4.0 -p lookahead:=0.25
 ```
 
 ---
