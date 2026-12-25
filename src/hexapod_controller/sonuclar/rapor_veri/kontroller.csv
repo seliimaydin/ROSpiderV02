@@ -1,0 +1,127 @@
+No,Kontrol,Beklenen,Bulunan,Gecti,Not
+1,Ham veri: klasör sayısı,"d2: 23, d3: 40","d2: 23, d3: 40",evet,
+2,Deney 3: koşu sayısı,40 (planlayıcı başına 10),"40 (A* 10, Dijkstra 10, D* Lite 10, RRT* 10)",evet,
+3,Deney 3: başarılı koşu,40,40,evet,
+4,Deney 2: ana koşu sayısı,20 (planlayıcı başına 5),"20 (A* 5, Dijkstra 5, D* Lite 5, RRT* 5)",evet,
+5,Deney 2: başarılı ana koşu,20,20,evet,
+6,Deney 2: eski kontrol koşuları,"3 koşu, 1 başarılı","3 koşu, 1 başarılı",evet,başarılı: A*
+7,Ham klasör: görev satırı sayısı,her klasörde 1,63/63 klasör uyuyor,evet,
+8,Ham klasör: Yeniden_Planlama = planlama_olcum.csv satır sayısı,eşit,63/63 klasör uyuyor,evet,
+9,Ham klasör: planlama satırlarının Deneme_ID değeri görevinkiyle aynı,eşit,63/63 klasör uyuyor,evet,
+10,Ham klasör: planner.log planlama satırları = planlama_olcum.csv satırları,eşit,63/63 klasör uyuyor,evet,
+11,Ham klasör: ayak.json en küçük diz ve ayak payı = iz.csv en küçüğü,eşit (4 basamak),63/63 klasör uyuyor,evet,
+12,Deney 3: deney3_sera.csv Basari = ham dosyadan hesaplanan,fark en çok 0,"40/40 koşu uyuyor, en büyük fark 0",evet,
+13,Deney 3: deney3_sera.csv Toplam_Sure_s = ham dosyadan hesaplanan,fark en çok 0.005,"40/40 koşu uyuyor, en büyük fark 0",evet,
+14,Deney 3: deney3_sera.csv Gidilen_Yol_m = ham dosyadan hesaplanan,fark en çok 0.0005,"40/40 koşu uyuyor, en büyük fark 0",evet,
+15,Deney 3: deney3_sera.csv Gercek_Yol_m = ham dosyadan hesaplanan,fark en çok 0.01,"40/40 koşu uyuyor, en büyük fark 0.0043",evet,
+16,Deney 3: deney3_sera.csv Ilk_Rota_m = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0",evet,
+17,Deney 3: deney3_sera.csv Yeniden_Planlama = ham dosyadan hesaplanan,fark en çok 0,"40/40 koşu uyuyor, en büyük fark 0",evet,
+18,Deney 3: deney3_sera.csv Medyan_Planlama_ms = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0.0001",evet,
+19,Deney 3: deney3_sera.csv En_Uzun_Planlama_ms = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0",evet,
+20,Deney 3: deney3_sera.csv Ilk_Planlama_ms = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0",evet,
+21,Deney 3: deney3_sera.csv Medyan_Dugum = ham dosyadan hesaplanan,fark en çok 0.5,"40/40 koşu uyuyor, en büyük fark 0.5",evet,
+22,Deney 3: deney3_sera.csv Rotasiz_Planlama = ham dosyadan hesaplanan,fark en çok 0,"40/40 koşu uyuyor, en büyük fark 0",evet,
+23,Deney 3: deney3_sera.csv En_Kucuk_Diz_m = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0",evet,
+24,Deney 3: deney3_sera.csv En_Kucuk_Ayak_m = ham dosyadan hesaplanan,fark en çok 0.0001,"40/40 koşu uyuyor, en büyük fark 0",evet,
+25,Deney 2: deney2_kapanan_gecit.csv Basari = ham dosyadan hesaplanan,fark en çok 0,"23/23 koşu uyuyor, en büyük fark 0",evet,
+26,Deney 2: deney2_kapanan_gecit.csv Toplam_Sure_s = ham dosyadan hesaplanan,fark en çok 0.005,"23/23 koşu uyuyor, en büyük fark 0",evet,
+27,Deney 2: deney2_kapanan_gecit.csv Gidilen_Yol_m = ham dosyadan hesaplanan,fark en çok 0.0005,"23/23 koşu uyuyor, en büyük fark 0",evet,
+28,Deney 2: deney2_kapanan_gecit.csv Medyan_Planlama_ms = ham dosyadan hesaplanan,fark en çok 0.0001,"23/23 koşu uyuyor, en büyük fark 0.0001",evet,
+29,Deney 2: deney2_kapanan_gecit.csv Engel_Ani_Planlama_ms = ham dosyadan hesaplanan,fark en çok 0.0001,"23/23 koşu uyuyor, en büyük fark 0",evet,
+30,Deney 2: deney2_kapanan_gecit.csv Engel_Ani_Dugum = ham dosyadan hesaplanan,fark en çok 0,"23/23 koşu uyuyor, en büyük fark 0",evet,
+31,Deney 2: deney2_kapanan_gecit.csv Yeni_Rota_s = ham dosyadan hesaplanan,fark en çok 0.005,"23/23 koşu uyuyor, en büyük fark 0",evet,
+32,Deney 2: deney2_kapanan_gecit.csv Rota_Atlama = ham dosyadan hesaplanan,fark en çok 0,"23/23 koşu uyuyor, en büyük fark 0",evet,
+33,Deney 2: deney2_kapanan_gecit.csv En_Kucuk_Diz_m = ham dosyadan hesaplanan,fark en çok 0.0001,"23/23 koşu uyuyor, en büyük fark 0",evet,
+34,Deney 2: deney2_kapanan_gecit.csv En_Kucuk_Ayak_m = ham dosyadan hesaplanan,fark en çok 0.0001,"23/23 koşu uyuyor, en büyük fark 0",evet,
+35,Deney 2: engel.json yeni rota boyu = sıçrama anındaki planlamanın rota boyu,fark en çok 0.005 m,23/23 koşu uyuyor,evet,
+36,Görev süresi = iz.csv varış süresi + ilk planlama süresi,fark en çok 0.3 s,"61 başarılı koşu, fark -0.11 ile 0.22 s arası",evet,"iz.csv ilk hareket komutuyla, görev süresi ilk planlamayla başlar; varış: gerçek konum hedefe 0,1 m"
+37,"iz.csv: zaman boşluğu, geri giden zaman ya da boş değer",yok (adım en çok 0.1 s),yok,evet,bir zaman damgasını en çok 5 satır paylaşıyor
+38,"iz.csv: 0,1 s içindeki en büyük yer değiştirme, ana koşular",en çok 0.02 m (sıçrama yok),0.0117 m,evet,yok
+39,"iz.csv: 0,1 s içindeki en büyük yer değiştirme, eski kontrol koşuları",en çok 0.02 m (sıçrama yok),0.0227 m,hayir,d2/dijkstra_eski (0.0208 m); d2/dlite_eski (0.0227 m); tarha dayanan diz kurtulurken
+40,planner.log: iki planlama arasındaki en uzun süre (duvar saati),en çok 1.5 s,1.17 s,evet,aralık 1 s; RRT* planlama süresi buna eklenebilir
+41,planlama_olcum.csv: birebir aynı satır,yok,yok,evet,
+42,"Deney 2 ve 3: sıfır ya da negatif süre, negatif rota boyu",yok,yok,evet,
+43,Deney 2 ve 3: rota bulunamayan yeniden planlama,0,0,evet,
+44,Ana koşularda tarh ya da duvar teması (diz payı <= 0),yok,yok,evet,
+45,Eski kontrol koşularında temas (diz payı <= 0),ölçüt yok,3/3 koşu,bilgi,d2/astar_eski (-0.0001 m); d2/dijkstra_eski (-0.0001 m); d2/dlite_eski (-0.0001 m)
+46,"Deney 2: rota sıçraması, ana koşular",her koşuda 1,değerler [1],evet,eski kontrol koşuları: A* 16; Dijkstra 25; D* Lite 38
+47,Ayağın gövde merkezinden en büyük uzaklığı,karşılaştırma: şişirme payı 0.15 m,0.172 ile 0.180 m arası,bilgi,ayak.json ayak_erisimi_m; şişirme payından büyükse planlayıcının geçilebilir saydığı yerde bacak tarha ulaşabilir
+48,En küçük merkez payı ile en küçük diz payı arasındaki fark (ana koşular),ölçüt yok,"n = 60, fark 0.1361-0.1397 m, Pearson r = 0.998",bilgi,"fark neredeyse sabitse diz payını yürüyüş değil, gövdenin izlediği yol belirler"
+49,Diz payı 2 cm hedefinin altında kalan ana koşular,ölçüt yok,6/60,bilgi,"d2/astar_1 (0.0067 m, femur_LM, bed_5); d2/astar_5 (0.0046 m, femur_LM, bed_1); d2/rrtstar_2 (0.0187 m, femur_LM, bed_5); d2/rrtstar_4 (0.0049 m, femur_LM, bed_5); d3/astar_7 (0.0077 m, femur_LM, bed_1); d3/rrtstar_4 (0.0190 m, femur_LM, bed_1)"
+50,"Tuzak: odometre yolu yaklaşık 0,1 m adımla artıyor (Deney 3)",ölçüt yok,"24 koşu 2.112-2.120 m, 16 koşu 2.213-2.219 m",bilgi,"iki küme arasındaki boşluk 0.093 m; iz.csv yolu 2.153-2.240 m arasında, en büyük boşluğu 0.010 m"
+51,Tuzak: D* Lite düğüm sayısı yalnızca o onarımı sayıyor (Deney 3),ölçüt yok,206/407 planlamada 0 düğüm,bilgi,en büyük değer 413
+52,"Tuzak: engel tepki süreleri 0,1 s katı",hepsi,46/46,evet,"simülasyon saati 0,1 s adımla ilerliyor"
+53,"Tuzak: forget_scans ana koşularda 30, eski koşularda 1",evet,ana 30; eski 1,evet,yalnızca deney2_kapanan_gecit.csv yazıyor; ham klasörde parametre kaydı yok
+54,Tuzak: başarısız eski koşular 180 s sınırında bitiyor,179-181 s,d2/dijkstra_eski: 179.7 s; d2/dlite_eski: 179.6 s,evet,görev süresi sayılmaz
+55,"Aykırı değer: Deney 2 ana koşular, Basari","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+56,"Aykırı değer: Deney 2 ana koşular, Gorev_Suresi_s","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/astar_3 (55.7)
+57,"Aykırı değer: Deney 2 ana koşular, Yurunen_Yol_m","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/rrtstar_1 (3.2271)
+58,"Aykırı değer: Deney 2 ana koşular, Odometre_Yolu_m","1,5 x çeyrekler arası açıklık içinde",2/20,bilgi,d2/dijkstra_2 (3.219); d2/rrtstar_1 (3.125)
+59,"Aykırı değer: Deney 2 ana koşular, Ilk_Rota_m","1,5 x çeyrekler arası açıklık içinde",4/20,bilgi,d2/astar_2 (2.1655); d2/astar_3 (2.1875); d2/dijkstra_1 (2.1662); d2/dlite_4 (2.1657)
+60,"Aykırı değer: Deney 2 ana koşular, Yurunen_Planlanan_Orani","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/astar_1 (1.4567)
+61,"Aykırı değer: Deney 2 ana koşular, Ortalama_Hiz_m_s","1,5 x çeyrekler arası açıklık içinde",2/20,bilgi,d2/dijkstra_5 (0.05845); d2/rrtstar_5 (0.05723)
+62,"Aykırı değer: Deney 2 ana koşular, Yeniden_Planlama_Sayisi","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+63,"Aykırı değer: Deney 2 ana koşular, Ilk_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",3/20,bilgi,d2/astar_1 (0.5968); d2/dlite_2 (11.6383); d2/rrtstar_5 (624.312)
+64,"Aykırı değer: Deney 2 ana koşular, Medyan_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/rrtstar_4 (467.035)
+65,"Aykırı değer: Deney 2 ana koşular, P95_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",4/20,bilgi,d2/astar_5 (1.4448); d2/dijkstra_5 (5.2978); d2/rrtstar_4 (641.965); d2/rrtstar_5 (623.92)
+66,"Aykırı değer: Deney 2 ana koşular, Maks_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",3/20,bilgi,d2/dijkstra_3 (8.9645); d2/dlite_3 (7.9866); d2/rrtstar_4 (689.536)
+67,"Aykırı değer: Deney 2 ana koşular, Toplam_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",2/20,bilgi,d2/astar_5 (41.3548); d2/dijkstra_5 (149.691)
+68,"Aykırı değer: Deney 2 ana koşular, Medyan_Dugum","1,5 x çeyrekler arası açıklık içinde",2/20,bilgi,d2/dijkstra_5 (646); d2/rrtstar_5 (2154)
+69,"Aykırı değer: Deney 2 ana koşular, Rotasiz_Planlama_Sayisi","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+70,"Aykırı değer: Deney 2 ana koşular, Rota_Sicramasi_Sayisi","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+71,"Aykırı değer: Deney 2 ana koşular, En_Kucuk_Diz_Payi_m","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+72,"Aykırı değer: Deney 2 ana koşular, En_Kucuk_Ayak_Payi_m","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+73,"Aykırı değer: Deney 2 ana koşular, En_Kucuk_Merkez_Payi_m","1,5 x çeyrekler arası açıklık içinde",0/20,bilgi,yok
+74,"Aykırı değer: Deney 2 ana koşular, Kutu_Gorulme_s","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/dijkstra_2 (0)
+75,"Aykırı değer: Deney 2 ana koşular, Yeni_Rota_s","1,5 x çeyrekler arası açıklık içinde",3/20,bilgi,d2/astar_2 (0.4); d2/dijkstra_2 (0.1); d2/dijkstra_3 (0.3)
+76,"Aykırı değer: Deney 2 ana koşular, Durma_s","1,5 x çeyrekler arası açıklık içinde",2/20,bilgi,d2/astar_3 (1.1); d2/astar_4 (1.8)
+77,"Aykırı değer: Deney 2 ana koşular, Engel_Ani_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/rrtstar_4 (501.166)
+78,"Aykırı değer: Deney 2 ana koşular, Engel_Ani_Dugum","1,5 x çeyrekler arası açıklık içinde",1/20,bilgi,d2/astar_5 (374)
+79,"Aykırı değer: Deney 3, Basari","1,5 x çeyrekler arası açıklık içinde",0/40,bilgi,yok
+80,"Aykırı değer: Deney 3, Gorev_Suresi_s","1,5 x çeyrekler arası açıklık içinde",5/40,bilgi,d3/dijkstra_7 (35.7); d3/dijkstra_9 (35.8); d3/dijkstra_10 (36.2); d3/dlite_1 (36.3); d3/dlite_2 (35.7)
+81,"Aykırı değer: Deney 3, Yurunen_Yol_m","1,5 x çeyrekler arası açıklık içinde",4/40,bilgi,d3/dijkstra_9 (2.2099); d3/dlite_2 (2.2132); d3/rrtstar_4 (2.1661); d3/rrtstar_6 (2.1664)
+82,"Aykırı değer: Deney 3, Odometre_Yolu_m","1,5 x çeyrekler arası açıklık içinde",5/40,bilgi,d3/dijkstra_7 (2.115); d3/dijkstra_9 (2.116); d3/dlite_2 (2.112); d3/dlite_5 (2.117); d3/rrtstar_9 (2.118)
+83,"Aykırı değer: Deney 3, Ilk_Rota_m","1,5 x çeyrekler arası açıklık içinde",5/40,bilgi,d3/astar_1 (2.1864); d3/astar_4 (2.1658); d3/astar_9 (2.1879); d3/astar_10 (2.1885); d3/dlite_6 (2.1888)
+84,"Aykırı değer: Deney 3, Yurunen_Planlanan_Orani","1,5 x çeyrekler arası açıklık içinde",3/40,bilgi,d3/dijkstra_9 (1.0106); d3/dlite_2 (1.0121); d3/rrtstar_8 (1.0561)
+85,"Aykırı değer: Deney 3, Ortalama_Hiz_m_s","1,5 x çeyrekler arası açıklık içinde",3/40,bilgi,d3/astar_2 (0.06156); d3/astar_6 (0.06214); d3/dlite_1 (0.06148)
+86,"Aykırı değer: Deney 3, Yeniden_Planlama_Sayisi","1,5 x çeyrekler arası açıklık içinde",3/40,bilgi,d3/astar_9 (42); d3/dlite_6 (43); d3/dlite_8 (44)
+87,"Aykırı değer: Deney 3, Ilk_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",5/40,bilgi,d3/dijkstra_2 (6.5732); d3/dijkstra_6 (6.2672); d3/dlite_1 (5.9655); d3/dlite_3 (6.5728); d3/dlite_7 (6.4923)
+88,"Aykırı değer: Deney 3, Medyan_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",0/40,bilgi,yok
+89,"Aykırı değer: Deney 3, P95_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",3/40,bilgi,d3/astar_8 (1.2334); d3/dijkstra_3 (3.9915); d3/dlite_7 (8.9523)
+90,"Aykırı değer: Deney 3, Maks_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",4/40,bilgi,d3/astar_8 (1.2928); d3/dlite_3 (9.5864); d3/dlite_7 (9.8962); d3/rrtstar_10 (650.06)
+91,"Aykırı değer: Deney 3, Toplam_Planlama_ms","1,5 x çeyrekler arası açıklık içinde",1/40,bilgi,d3/astar_8 (21.3022)
+92,"Aykırı değer: Deney 3, Medyan_Dugum","1,5 x çeyrekler arası açıklık içinde",0/40,bilgi,yok
+93,"Aykırı değer: Deney 3, Rotasiz_Planlama_Sayisi","1,5 x çeyrekler arası açıklık içinde",0/40,bilgi,yok
+94,"Aykırı değer: Deney 3, Rota_Sicramasi_Sayisi","1,5 x çeyrekler arası açıklık içinde",0/40,bilgi,yok
+95,"Aykırı değer: Deney 3, En_Kucuk_Diz_Payi_m","1,5 x çeyrekler arası açıklık içinde",4/40,bilgi,d3/astar_7 (0.0077); d3/dijkstra_9 (0.0472); d3/dlite_2 (0.0456); d3/rrtstar_4 (0.019)
+96,"Aykırı değer: Deney 3, En_Kucuk_Ayak_Payi_m","1,5 x çeyrekler arası açıklık içinde",4/40,bilgi,d3/astar_7 (0.0234); d3/dijkstra_7 (0.0619); d3/dijkstra_9 (0.0611); d3/dlite_2 (0.0599)
+97,"Aykırı değer: Deney 3, En_Kucuk_Merkez_Payi_m","1,5 x çeyrekler arası açıklık içinde",5/40,bilgi,d3/astar_7 (0.1469); d3/dijkstra_7 (0.1853); d3/dijkstra_9 (0.1846); d3/dlite_2 (0.1837); d3/rrtstar_4 (0.1574)
+98,Log: walker.py kapanışta traceback yazmıyor,0 klasör,63/63 klasör,hayir,kapanış hatası; ayrıntı RAPOR.md bölüm 5
+99,Log: walker.py dışında traceback,yok,yok,evet,
+100,Log: kapanış sinyali görev satırı yazıldıktan sonra geliyor,her klasörde sonra,1.2 ile 4.2 s sonra,evet,rsp.log.err signal_handler - planner.log.err görev satırı
+101,Log: walker traceback türü,ölçüt yok,"60 ExternalShutdownException, 3 RCLError",bilgi,RCLError (wait set) ile kapananlar: d2/dlite_5; d2/rrtstar_1; d3/dlite_6
+102,"Log: Gazebo ODE ""LCP internal error"" iletisi",0 klasör,"63/63 klasör, 4913 ileti",hayir,klasör başına 41-149; 1797 ileti (59 klasör) eklem denetleyicisi yüklendikten sonra
+103,"LCP ileti sayısı ile sonuçların ilişkisi (planlayıcı ortalamasından sapmalar, ana koşular)",ölçüt yok,"n = 60, görev süresi r = -0.01, en küçük diz payı r = 0.27",bilgi,"Pearson; n = 60 için |r| < 0,25 sıfırdan ayırt edilemez"
+104,Log: eklem denetleyicisi parametre uyarıları,ölçüt yok,"63/63 klasör, 2331 uyarı",bilgi,'ff_velocity_scale' tanımsız ve 'allow_nonzero_velocity_at_trajectory_end' eskiyor; her koşuda aynı
+105,Log: planlayıcı uyarısı ya da hatası,yok,yok,evet,
+106,"Log: planlayıcı kapanışında ""cannot use Destroyable"" iletisi",0 klasör,5/63 klasör,hayir,d2/astar_2; d3/dijkstra_3; d3/dijkstra_6; d3/dlite_3; d3/dlite_8; hepsi görev satırından sonra
+107,Log: yukarıdakiler dışında hata ya da uyarı,yok,yok,evet,
+108,Deney 1: satır sayısı,1905,1905,evet,
+109,Deney 1: boyut başına harita,"3, 6, 12, 24 m için 30","3 m: 30, 6 m: 30, 12 m: 30, 24 m: 30",evet,
+110,"Deney 1: ""ilk"" durumu eksik haritalar",yok,0,evet,
+111,"Deney 1: ""ayni"" durumu eksik haritalar",yok,0,evet,
+112,"Deney 1: ""gurultu"" durumu eksik haritalar",yok,0,evet,
+113,"Deney 1: ""engel"" durumu eksik haritalar","5 (3 m: 1, 6 m: 2, 24 m: 2)","5 (3 m: 1, 6 m: 2, 24 m: 2)",evet,3 m harita 17; 6 m harita 12; 6 m harita 15; 24 m harita 1; 24 m harita 13
+114,Deney 1: rotasız RRT* satırı,112,112,evet,"6 m, 1000 iterasyon, 0.2 m adım: 7/30; 12 m, 1000 iterasyon, 0.2 m adım: 26/30; 12 m, 5000 iterasyon, 0.2 m adım: 1/30; 12 m, 5000 iterasyon, 0.8 m adım: 1/30; 24 m, 1000 iterasyon, 0.2 m adım: 30/30; 24 m, 5000 iterasyon, 0.2 m adım: 27/30; 24 m, 5000 iterasyon, 0.8 m adım: 11/30; 24 m, 15000 iterasyon, 0.2 m adım: 9/30"
+115,"Tuzak: RRT* yalnızca ""ilk"" durumunda, dört ayarla",4 ayar,"4 ayar, durum ilk",evet,1000 iterasyon / 0.2 m; 15000 iterasyon / 0.2 m; 5000 iterasyon / 0.2 m; 5000 iterasyon / 0.8 m
+116,Deney 1: rotasız ızgara planlayıcı satırı,0,0,evet,
+117,"Deney 1: A*, Dijkstra ve D* Lite aynı rota boyunu buluyor",her harita ve durumda,475/475,evet,
+118,Deney 1: tekrar eden satır,yok,yok,evet,
+119,Deney 1: sıfır ya da negatif süre ve rota boyu,yok,yok,evet,
+120,"Aykırı değer: Deney 1, Sure_ms, 3 m","1,5 x çeyrekler arası açıklık içinde",19/477,bilgi,"A* ilk: h4 (7.083); A* ayni: h4 (6.617); Dijkstra ayni: h0 (6.13), h6 (8.405), h15 (13.8), h18 (5.666), h21 (8.48); A* gurultu: h4 (6.67); Dijkstra gurultu: h15 (8.732), h18 (5.622); A* engel: h4 (6.129), h8 (5.516), h27 (5.861); Dijkstra engel: h1 (5.087), h2 (4.801), h6 (8.565), h13 (12.81), h15 (8.381), h18 (5.087)"
+121,"Aykırı değer: Deney 1, Sure_ms, 6 m","1,5 x çeyrekler arası açıklık içinde",31/474,bilgi,"A* ilk: h22 (35.61); Dijkstra ilk: h7 (35.12), h12 (35.25), h13 (24.24), h14 (25.52), h16 (33.94); RRT* 1000/0.2 ilk: h3 (32.62), h9 (35.39), h24 (76.46); RRT* 5000/0.2 ilk: h9 (479.7), h11 (370.5), h29 (595.1); RRT* 15000/0.2 ilk: h11 (2492); RRT* 5000/0.8 ilk: h1 (632.7), h12 (509.5); A* ayni: h22 (34.96); Dijkstra ayni: h21 (36.95); A* gurultu: h22 (35.04); Dijkstra gurultu: h2 (32.9), h13 (24.33), h14 (25.52), h19 (33.21); D* Lite gurultu: h10 (31.12), h29 (37.06); A* engel: h22 (34.17), h26 (20.79); Dijkstra engel: h5 (34.02), h13 (23.81), h14 (25.08), h24 (35.83), h26 (34.94)"
+122,"Aykırı değer: Deney 1, Sure_ms, 12 m","1,5 x çeyrekler arası açıklık içinde",23/480,bilgi,"A* ilk: h26 (11.15); Dijkstra ilk: h25 (135.2); RRT* 5000/0.2 ilk: h16 (247.1); RRT* 15000/0.2 ilk: h0 (1875), h21 (2034); RRT* 5000/0.8 ilk: h17 (408.5), h25 (681.7); A* ayni: h26 (11.25); Dijkstra ayni: h23 (152.9); D* Lite ayni: h16 (1.948); A* gurultu: h8 (85.19); Dijkstra gurultu: h17 (130.4); D* Lite gurultu: h3 (26.3), h5 (93.78), h14 (36.62), h18 (48.22), h21 (61.65), h25 (26.29); Dijkstra engel: h9 (131.9), h10 (133.7), h13 (136); D* Lite engel: h7 (155.6), h22 (129.9)"
+123,"Aykırı değer: Deney 1, Sure_ms, 24 m","1,5 x çeyrekler arası açıklık içinde",25/474,bilgi,"Dijkstra ilk: h10 (595.9), h12 (590.5), h20 (608); D* Lite ilk: h13 (1123); Dijkstra ayni: h12 (609.4), h29 (629.6); D* Lite ayni: h2 (5.374), h10 (6.811); A* gurultu: h15 (379.9), h23 (297.5); Dijkstra gurultu: h2 (606.5), h12 (620.1), h15 (760.7), h17 (645.9), h27 (613.5); D* Lite gurultu: h5 (65.36), h6 (97.35), h12 (109.1), h14 (105.2), h24 (119.6), h26 (64.44); A* engel: h15 (392.1); Dijkstra engel: h3 (656.2), h15 (956.6); D* Lite engel: h19 (330.5)"
+124,Elle koşular: Yeniden_Planlama = planlama_selim.csv satır sayısı,eşit,6/6,evet,
+125,Elle koşular: sıfır saniyelik görev,yok,1,hayir,"RRT* 20261225-160527 (Basari=1, 0.00 s, 0.000 m); geçersiz satır. Elle koşular veri setine girmez"
+126,Tuzak: elle koşuların medyan planlama süresi deneylerden uzun,ölçüt yok,"A*: 0.99 ms (Deney 3: 0.51 ms); Dijkstra: 3.73 ms (Deney 3: 1.68 ms); D* Lite: 3.27, 2.47 ms (Deney 3: 0.82 ms); RRT*: 592.18 ms (Deney 3: 503.82 ms)",bilgi,elle koşular bir işlemci çekirdeğine sabitlenmedi

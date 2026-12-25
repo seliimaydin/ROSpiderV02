@@ -1,0 +1,589 @@
+Deney,Kosul,Planlayici,Kenar_m,Durum,RRT_Iterasyon,RRT_Adim_m,Metrik,n,Ortalama,Std_Sapma,Medyan,Min,Maks,Birim
+1,rastgele_harita,A*,3.0,ilk,,,Sure_ms,30,2.67280,1.56317,2.46650,0.32840,7.08340,ms
+1,rastgele_harita,A*,3.0,ilk,,,Dugum,30,628.53333,383.55153,592.00000,48.00000,1664.00000,adet
+1,rastgele_harita,A*,3.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,3.0,ilk,,,Yol_m,30,3.72588,0.29024,3.70420,3.32340,4.34850,m
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Sure_ms,30,7.27467,0.65647,7.26130,5.82510,8.61920,ms
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Dugum,30,2543.86667,221.49036,2551.50000,1971.00000,3032.00000,adet
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Sure_A*_Orani,30,5.09161,6.23211,2.91796,0.89786,23.67752,oran
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Yol_m,30,3.72588,0.29024,3.70420,3.32340,4.34850,m
+1,rastgele_harita,Dijkstra,3.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,3.0,ilk,,,Sure_ms,30,8.86695,4.86077,8.58420,0.93100,19.45440,ms
+1,rastgele_harita,D* Lite,3.0,ilk,,,Dugum,30,616.60000,349.63336,596.50000,47.00000,1375.00000,adet
+1,rastgele_harita,D* Lite,3.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,3.0,ilk,,,Sure_A*_Orani,30,3.46779,1.17961,3.08162,1.70082,6.48017,oran
+1,rastgele_harita,D* Lite,3.0,ilk,,,Yol_m,30,3.72588,0.29024,3.70420,3.32340,4.34850,m
+1,rastgele_harita,D* Lite,3.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Sure_ms,30,77.85504,5.87293,77.65405,65.70420,88.14020,ms
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Dugum,30,692.10000,66.52371,691.50000,563.00000,817.00000,adet
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Sure_A*_Orani,30,55.21787,69.14378,30.66521,10.32233,265.01399,oran
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Yol_m,30,3.77365,0.32854,3.67615,3.38320,4.59310,m
+1,rastgele_harita,RRT*,3.0,ilk,1000,0.2,Yol_A*_Orani,30,1.01275,0.03407,1.01319,0.96271,1.10931,oran
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Sure_ms,30,643.58984,39.87837,640.72650,584.68520,733.46860,ms
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Dugum,30,3553.76667,250.20704,3523.00000,3205.00000,4112.00000,adet
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Sure_A*_Orani,30,448.02886,544.61697,252.28477,85.46578,2097.85627,oran
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Yol_m,30,3.54392,0.23023,3.46935,3.32800,4.13290,m
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.2,Yol_A*_Orani,30,0.95229,0.02232,0.94344,0.92257,1.00241,oran
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Sure_ms,30,580.96731,31.58041,576.29110,540.20650,646.40600,ms
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Dugum,30,3563.53333,249.40007,3549.50000,3200.00000,4112.00000,adet
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Sure_A*_Orani,30,400.53347,480.20640,227.35452,77.17140,1874.28350,oran
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Yol_m,30,3.53977,0.23198,3.46390,3.32440,4.13210,m
+1,rastgele_harita,RRT*,3.0,ilk,5000,0.8,Yol_A*_Orani,30,0.95113,0.02170,0.94264,0.92471,1.00060,oran
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Sure_ms,30,2936.16389,213.58245,2935.24945,2645.96740,3385.29050,ms
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Dugum,30,10684.53333,732.12081,10604.00000,9621.00000,12298.00000,adet
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Sure_A*_Orani,30,2043.89832,2492.44316,1157.10199,384.17660,9768.19884,oran
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Yol_m,30,3.53444,0.22769,3.45905,3.32590,4.12710,m
+1,rastgele_harita,RRT*,3.0,ilk,15000,0.2,Yol_A*_Orani,30,0.94978,0.02265,0.93990,0.92233,1.00181,oran
+1,rastgele_harita,A*,6.0,ilk,,,Sure_ms,30,11.95871,5.94295,10.94460,5.57480,35.60640,ms
+1,rastgele_harita,A*,6.0,ilk,,,Dugum,30,2830.60000,1427.64594,2454.50000,1393.00000,8633.00000,adet
+1,rastgele_harita,A*,6.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,6.0,ilk,,,Yol_m,30,8.53246,0.41429,8.50330,7.88820,10.06980,m
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Sure_ms,30,29.19917,2.39101,28.83690,24.24450,35.24810,ms
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Dugum,30,9985.86667,489.04437,10063.50000,8301.00000,10563.00000,adet
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Sure_A*_Orani,30,2.89811,1.14147,2.60060,0.79481,4.84624,oran
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Yol_m,30,8.53246,0.41429,8.50330,7.88820,10.06980,m
+1,rastgele_harita,Dijkstra,6.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,6.0,ilk,,,Sure_ms,30,41.78394,11.21521,42.48155,22.78560,67.08310,ms
+1,rastgele_harita,D* Lite,6.0,ilk,,,Dugum,30,2924.96667,800.50590,2975.50000,1545.00000,4763.00000,adet
+1,rastgele_harita,D* Lite,6.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,6.0,ilk,,,Sure_A*_Orani,30,4.11585,1.86944,3.72524,1.14752,8.28455,oran
+1,rastgele_harita,D* Lite,6.0,ilk,,,Yol_m,30,8.53246,0.41429,8.50330,7.88820,10.06980,m
+1,rastgele_harita,D* Lite,6.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Sure_ms,30,53.66537,7.79686,55.66085,32.62280,76.45600,ms
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Dugum,30,569.20000,156.27306,618.50000,53.00000,697.00000,adet
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Rota_Bulundu,30,0.76667,0.43018,1.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Sure_A*_Orani,30,5.25873,2.06763,4.76801,1.60057,9.50114,oran
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Yol_m,23,9.74171,0.71664,9.68020,8.50730,11.38200,m
+1,rastgele_harita,RRT*,6.0,ilk,1000,0.2,Yol_A*_Orani,23,1.15412,0.07833,1.14259,1.02882,1.33854,oran
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Sure_ms,30,533.20554,40.38163,534.44510,370.51150,595.10030,ms
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Dugum,30,3232.00000,226.13331,3262.50000,2321.00000,3552.00000,adet
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Sure_A*_Orani,30,52.69278,20.66403,48.08575,15.02241,96.24175,oran
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Yol_m,30,8.55402,0.49799,8.51595,7.79470,9.84680,m
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.2,Yol_A*_Orani,30,1.00264,0.03624,0.99679,0.96216,1.13892,oran
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Sure_ms,30,576.31915,25.25262,580.75530,509.52000,632.72100,ms
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Dugum,30,3258.43333,141.50854,3263.00000,2973.00000,3518.00000,adet
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Sure_A*_Orani,30,56.86809,21.45451,52.49761,15.93354,105.55568,oran
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Yol_m,30,8.11486,0.38668,8.05930,7.62370,9.45140,m
+1,rastgele_harita,RRT*,6.0,ilk,5000,0.8,Yol_A*_Orani,30,0.95118,0.01337,0.94972,0.93170,0.99112,oran
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Sure_ms,30,2875.36147,137.80926,2881.01060,2491.96960,3101.72330,ms
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Dugum,30,10003.06667,361.34451,10030.00000,9029.00000,10545.00000,adet
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Sure_A*_Orani,30,283.26776,105.49573,264.21845,80.60799,492.25895,oran
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Yol_m,30,8.10364,0.36575,8.07565,7.65030,9.46850,m
+1,rastgele_harita,RRT*,6.0,ilk,15000,0.2,Yol_A*_Orani,30,0.94996,0.01257,0.95093,0.92604,0.97785,oran
+1,rastgele_harita,A*,12.0,ilk,,,Sure_ms,30,44.92129,13.93060,44.24380,11.15440,73.60730,ms
+1,rastgele_harita,A*,12.0,ilk,,,Dugum,30,10719.86667,3479.87245,10393.50000,2822.00000,18467.00000,adet
+1,rastgele_harita,A*,12.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,12.0,ilk,,,Yol_m,30,17.64706,0.50852,17.62435,16.84210,19.02880,m
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Sure_ms,30,121.81916,3.39276,121.08360,117.41800,135.23910,ms
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Dugum,30,40588.06667,388.00622,40589.50000,39899.00000,41376.00000,adet
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Sure_A*_Orani,30,3.12709,1.69554,2.75258,1.62402,10.88228,oran
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Yol_m,30,17.64706,0.50852,17.62435,16.84210,19.02880,m
+1,rastgele_harita,Dijkstra,12.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,12.0,ilk,,,Sure_ms,30,145.74151,48.07989,139.41810,64.10780,258.48330,ms
+1,rastgele_harita,D* Lite,12.0,ilk,,,Dugum,30,10079.03333,3380.97748,9693.50000,4462.00000,18389.00000,adet
+1,rastgele_harita,D* Lite,12.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,12.0,ilk,,,Sure_A*_Orani,30,3.56276,1.83856,3.48039,1.49130,10.71179,oran
+1,rastgele_harita,D* Lite,12.0,ilk,,,Yol_m,30,17.64706,0.50852,17.62435,16.84210,19.02880,m
+1,rastgele_harita,D* Lite,12.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Sure_ms,30,43.02828,5.51082,43.33370,30.40990,51.66990,ms
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Dugum,30,405.20000,185.30634,431.50000,20.00000,659.00000,adet
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Rota_Bulundu,30,0.13333,0.34575,0.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Sure_A*_Orani,30,1.08023,0.45295,0.97772,0.49770,2.72627,oran
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Yol_m,4,20.61552,0.53354,20.61805,20.10120,21.12480,m
+1,rastgele_harita,RRT*,12.0,ilk,1000,0.2,Yol_A*_Orani,4,1.18774,0.03878,1.17787,1.15339,1.24184,oran
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Sure_ms,30,393.76421,40.70346,402.68840,247.08580,443.39100,ms
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Dugum,30,2981.06667,340.33168,3058.00000,1692.00000,3305.00000,adet
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Rota_Bulundu,30,0.96667,0.18257,1.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Sure_A*_Orani,30,10.12097,5.53219,9.24864,3.51972,35.42780,oran
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Yol_m,29,21.49242,2.16924,21.13010,18.52450,26.34010,m
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.2,Yol_A*_Orani,29,1.21781,0.11030,1.19233,1.07741,1.49165,oran
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Sure_ms,30,600.47305,45.76582,604.69285,408.53120,681.74160,ms
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Dugum,30,3029.06667,223.03161,3069.50000,1991.00000,3236.00000,adet
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Rota_Bulundu,30,0.96667,0.18257,1.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Sure_A*_Orani,30,15.34013,8.48688,13.44047,8.10561,55.54540,oran
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Yol_m,29,17.16882,0.69976,17.02320,16.29040,19.30470,m
+1,rastgele_harita,RRT*,12.0,ilk,5000,0.8,Yol_A*_Orani,29,0.97312,0.01964,0.96853,0.95120,1.01450,oran
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Sure_ms,30,2473.82020,182.44771,2534.53485,1874.83630,2689.88910,ms
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Dugum,30,9556.70000,487.81187,9717.00000,7881.00000,10122.00000,adet
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Sure_A*_Orani,30,63.62419,35.66047,56.41233,34.15377,227.68802,oran
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Yol_m,30,18.74207,1.07283,18.59255,17.42140,21.67200,m
+1,rastgele_harita,RRT*,12.0,ilk,15000,0.2,Yol_A*_Orani,30,1.06182,0.04712,1.04746,0.99869,1.19122,oran
+1,rastgele_harita,A*,24.0,ilk,,,Sure_ms,30,175.18318,46.02793,172.25985,93.96710,287.97220,ms
+1,rastgele_harita,A*,24.0,ilk,,,Dugum,30,37883.16667,9514.41324,38819.50000,20898.00000,63146.00000,adet
+1,rastgele_harita,A*,24.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,24.0,ilk,,,Yol_m,30,36.01008,0.70285,35.86905,34.60350,37.54460,m
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Sure_ms,30,563.23119,14.85867,562.28755,543.56070,607.95520,ms
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Dugum,30,161583.16667,782.30522,161541.00000,159937.00000,163008.00000,adet
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Sure_A*_Orani,30,3.45427,0.99745,3.24283,1.88774,5.90674,oran
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Yol_m,30,36.01008,0.70285,35.86905,34.60350,37.54460,m
+1,rastgele_harita,Dijkstra,24.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,24.0,ilk,,,Sure_ms,30,648.07691,190.22938,640.11030,346.87550,1123.39390,ms
+1,rastgele_harita,D* Lite,24.0,ilk,,,Dugum,30,40163.00000,11566.94606,39365.00000,21184.00000,69268.00000,adet
+1,rastgele_harita,D* Lite,24.0,ilk,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,24.0,ilk,,,Sure_A*_Orani,30,3.75900,0.82542,3.63163,2.58118,5.78310,oran
+1,rastgele_harita,D* Lite,24.0,ilk,,,Yol_m,30,36.01008,0.70285,35.86905,34.60350,37.54460,m
+1,rastgele_harita,D* Lite,24.0,ilk,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,RRT*,24.0,ilk,1000,0.2,Sure_ms,30,36.71907,4.87610,34.87835,30.66930,46.42530,ms
+1,rastgele_harita,RRT*,24.0,ilk,1000,0.2,Dugum,30,187.13333,167.48458,140.50000,2.00000,526.00000,adet
+1,rastgele_harita,RRT*,24.0,ilk,1000,0.2,Rota_Bulundu,30,0.00000,0.00000,0.00000,0.00000,0.00000,0/1
+1,rastgele_harita,RRT*,24.0,ilk,1000,0.2,Sure_A*_Orani,30,0.22714,0.07975,0.21029,0.11639,0.45609,oran
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Sure_ms,30,246.03788,64.15439,247.79850,149.63240,351.48350,ms
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Dugum,30,1480.93333,944.71061,1527.50000,15.00000,2922.00000,adet
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Rota_Bulundu,30,0.10000,0.30513,0.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Sure_A*_Orani,30,1.56929,0.77885,1.39438,0.67289,3.59155,oran
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Yol_m,3,43.76263,1.66648,42.83530,42.76610,45.68650,m
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.2,Yol_A*_Orani,3,1.23151,0.06265,1.23589,1.16678,1.29186,oran
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Sure_ms,30,337.71379,85.56669,354.20815,149.75410,455.97600,ms
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Dugum,30,1889.30000,755.45762,2110.00000,4.00000,2703.00000,adet
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Rota_Bulundu,30,0.63333,0.49013,1.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Sure_A*_Orani,30,2.08940,0.80424,2.03578,0.67344,3.66253,oran
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Yol_m,19,42.80482,3.09175,43.40420,38.20190,48.76380,m
+1,rastgele_harita,RRT*,24.0,ilk,5000,0.8,Yol_A*_Orani,19,1.19780,0.08492,1.20525,1.06217,1.34980,oran
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Sure_ms,30,1449.04004,469.99130,1550.45540,480.43580,2133.47040,ms
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Dugum,30,6708.50000,2535.24794,7424.00000,71.00000,9644.00000,adet
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Rota_Bulundu,30,0.70000,0.46609,1.00000,0.00000,1.00000,0/1
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Sure_A*_Orani,30,8.94638,4.07312,8.48889,2.16050,21.10403,oran
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Yol_m,21,47.41902,4.81351,46.15850,40.06090,55.86750,m
+1,rastgele_harita,RRT*,24.0,ilk,15000,0.2,Yol_A*_Orani,21,1.32016,0.13437,1.31830,1.14081,1.56548,oran
+1,rastgele_harita,A*,3.0,ayni,,,Sure_ms,30,2.48514,1.47221,2.17545,0.31440,6.61740,ms
+1,rastgele_harita,A*,3.0,ayni,,,Dugum,30,583.83333,365.99388,535.00000,46.00000,1616.00000,adet
+1,rastgele_harita,A*,3.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,3.0,ayni,,,Yol_m,30,3.58583,0.29271,3.56270,3.18200,4.20710,m
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Sure_ms,30,7.46651,1.34306,7.27765,5.66560,13.79790,ms
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Dugum,30,2540.90000,221.85524,2542.00000,1971.00000,3032.00000,adet
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Sure_A*_Orani,30,5.43041,6.31421,3.25117,0.97058,24.10699,oran
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Yol_m,30,3.58583,0.29271,3.56270,3.18200,4.20710,m
+1,rastgele_harita,Dijkstra,3.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,3.0,ayni,,,Sure_ms,30,0.25700,0.03632,0.25745,0.19400,0.33060,ms
+1,rastgele_harita,D* Lite,3.0,ayni,,,Dugum,30,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+1,rastgele_harita,D* Lite,3.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,3.0,ayni,,,Sure_A*_Orani,30,0.16894,0.16443,0.11158,0.04408,0.65154,oran
+1,rastgele_harita,D* Lite,3.0,ayni,,,Yol_m,30,3.58583,0.29271,3.56270,3.18200,4.20710,m
+1,rastgele_harita,D* Lite,3.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,6.0,ayni,,,Sure_ms,30,11.24470,5.82285,9.74760,5.59120,34.96300,ms
+1,rastgele_harita,A*,6.0,ayni,,,Dugum,30,2763.33333,1430.62601,2373.50000,1320.00000,8591.00000,adet
+1,rastgele_harita,A*,6.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,6.0,ayni,,,Yol_m,30,8.39656,0.41765,8.36190,7.74680,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Sure_ms,30,29.16256,1.89495,28.92280,25.62810,36.95150,ms
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Dugum,30,9984.50000,489.34966,10063.00000,8301.00000,10563.00000,adet
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Sure_A*_Orani,30,3.06448,1.14868,2.90353,0.82164,5.88166,oran
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Yol_m,30,8.39656,0.41765,8.36190,7.74680,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,6.0,ayni,,,Sure_ms,30,0.60210,0.04511,0.61240,0.49280,0.67210,ms
+1,rastgele_harita,D* Lite,6.0,ayni,,,Dugum,30,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+1,rastgele_harita,D* Lite,6.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,6.0,ayni,,,Sure_A*_Orani,30,0.06242,0.02111,0.06390,0.01897,0.10955,oran
+1,rastgele_harita,D* Lite,6.0,ayni,,,Yol_m,30,8.39656,0.41765,8.36190,7.74680,9.92840,m
+1,rastgele_harita,D* Lite,6.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,12.0,ayni,,,Sure_ms,30,43.78962,13.61505,42.91145,11.24840,71.62210,ms
+1,rastgele_harita,A*,12.0,ayni,,,Dugum,30,10579.36667,3441.35563,10268.00000,2756.00000,18417.00000,adet
+1,rastgele_harita,A*,12.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,12.0,ayni,,,Yol_m,30,17.50564,0.50852,17.48295,16.70070,18.88740,m
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Sure_ms,30,126.20559,7.71812,124.40940,117.63510,152.91820,ms
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Dugum,30,40587.50000,388.16116,40589.50000,39899.00000,41376.00000,adet
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Sure_A*_Orani,30,3.30008,1.65987,3.02176,1.66355,10.65914,oran
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Yol_m,30,17.50564,0.50852,17.48295,16.70070,18.88740,m
+1,rastgele_harita,Dijkstra,12.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,12.0,ayni,,,Sure_ms,30,1.54951,0.12210,1.54355,1.33320,1.94750,ms
+1,rastgele_harita,D* Lite,12.0,ayni,,,Dugum,30,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+1,rastgele_harita,D* Lite,12.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,12.0,ayni,,,Sure_A*_Orani,30,0.03994,0.01895,0.03463,0.02287,0.12574,oran
+1,rastgele_harita,D* Lite,12.0,ayni,,,Yol_m,30,17.50564,0.50852,17.48295,16.70070,18.88740,m
+1,rastgele_harita,D* Lite,12.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,24.0,ayni,,,Sure_ms,30,171.94324,43.72577,171.20350,95.69160,271.94810,ms
+1,rastgele_harita,A*,24.0,ayni,,,Dugum,30,37729.76667,9495.11937,38812.50000,20866.00000,63072.00000,adet
+1,rastgele_harita,A*,24.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,24.0,ayni,,,Yol_m,30,35.87418,0.70747,35.74830,34.46210,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Sure_ms,30,560.88967,18.36305,557.22945,542.17630,629.56820,ms
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Dugum,30,161583.20000,782.21875,161541.00000,159938.00000,163008.00000,adet
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Sure_A*_Orani,30,3.49013,0.98238,3.25577,2.04430,5.83852,oran
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Yol_m,30,35.87418,0.70747,35.74830,34.46210,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,24.0,ayni,,,Sure_ms,30,4.79194,0.43431,4.72150,4.38850,6.81050,ms
+1,rastgele_harita,D* Lite,24.0,ayni,,,Dugum,30,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+1,rastgele_harita,D* Lite,24.0,ayni,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,24.0,ayni,,,Sure_A*_Orani,30,0.02947,0.00712,0.02852,0.01821,0.04684,oran
+1,rastgele_harita,D* Lite,24.0,ayni,,,Yol_m,30,35.87418,0.70747,35.74830,34.46210,37.40320,m
+1,rastgele_harita,D* Lite,24.0,ayni,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,3.0,gurultu,,,Sure_ms,30,2.41600,1.48625,2.05080,0.30750,6.66970,ms
+1,rastgele_harita,A*,3.0,gurultu,,,Dugum,30,575.73333,371.48759,507.50000,46.00000,1612.00000,adet
+1,rastgele_harita,A*,3.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,3.0,gurultu,,,Yol_m,30,3.57705,0.29010,3.54810,3.18200,4.17780,m
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Sure_ms,30,7.30486,0.65276,7.29725,5.62150,8.73250,ms
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Dugum,30,2541.90000,218.03643,2527.50000,2013.00000,3032.00000,adet
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Sure_A*_Orani,30,5.75658,6.71198,3.49381,0.96959,25.22959,oran
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Yol_m,30,3.57705,0.29010,3.54810,3.18200,4.17780,m
+1,rastgele_harita,Dijkstra,3.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Sure_ms,30,2.24098,2.66841,0.52170,0.21640,9.23170,ms
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Dugum,30,104.13333,150.63812,0.00000,0.00000,442.00000,adet
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Sure_A*_Orani,30,1.11035,1.09089,0.83578,0.05115,3.40945,oran
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Yol_m,30,3.57705,0.29010,3.54810,3.18200,4.17780,m
+1,rastgele_harita,D* Lite,3.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,6.0,gurultu,,,Sure_ms,30,11.80550,5.77086,10.95530,4.99820,35.03660,ms
+1,rastgele_harita,A*,6.0,gurultu,,,Dugum,30,2723.43333,1434.18411,2330.50000,1232.00000,8598.00000,adet
+1,rastgele_harita,A*,6.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,6.0,gurultu,,,Yol_m,30,8.38875,0.41804,8.33260,7.74680,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Sure_ms,30,29.26986,1.83329,29.10995,24.32510,33.21100,ms
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Dugum,30,9988.86667,493.45633,10071.50000,8301.00000,10586.00000,adet
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Sure_A*_Orani,30,2.91353,1.10139,2.78592,0.81566,5.29190,oran
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Yol_m,30,8.38875,0.41804,8.33260,7.74680,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Sure_ms,30,9.14774,8.76437,6.16225,0.55860,37.06490,ms
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Dugum,30,402.93333,455.25816,230.00000,0.00000,1964.00000,adet
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Sure_A*_Orani,30,0.89232,0.81943,0.56148,0.03635,2.67269,oran
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Yol_m,30,8.38875,0.41804,8.33260,7.74680,9.92840,m
+1,rastgele_harita,D* Lite,6.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,12.0,gurultu,,,Sure_ms,30,45.26876,15.87658,43.12500,11.40540,85.19460,ms
+1,rastgele_harita,A*,12.0,gurultu,,,Dugum,30,10578.63333,3485.62621,10246.00000,2772.00000,18415.00000,adet
+1,rastgele_harita,A*,12.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,12.0,gurultu,,,Yol_m,30,17.50564,0.50594,17.46830,16.70070,18.88740,m
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Sure_ms,30,121.94042,3.35047,120.89825,117.32690,130.44810,ms
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Dugum,30,40587.36667,379.02447,40574.50000,39944.00000,41383.00000,adet
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Sure_A*_Orani,30,3.14957,1.67280,2.83937,1.51938,10.49370,oran
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Yol_m,30,17.50564,0.50594,17.46830,16.70070,18.88740,m
+1,rastgele_harita,Dijkstra,12.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Sure_ms,30,14.05528,20.93041,5.63285,1.37720,93.78120,ms
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Dugum,30,542.33333,882.47103,142.00000,0.00000,3429.00000,adet
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Sure_A*_Orani,30,0.33144,0.48841,0.13526,0.03438,2.37104,oran
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Yol_m,30,17.50564,0.50594,17.46830,16.70070,18.88740,m
+1,rastgele_harita,D* Lite,12.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,24.0,gurultu,,,Sure_ms,30,178.02251,58.90954,166.81945,92.72340,379.87110,ms
+1,rastgele_harita,A*,24.0,gurultu,,,Dugum,30,37649.43333,9543.28765,37215.50000,20753.00000,63069.00000,adet
+1,rastgele_harita,A*,24.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,24.0,gurultu,,,Yol_m,30,35.87792,0.70743,35.74830,34.46210,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Sure_ms,30,572.97527,42.86918,559.95720,542.50390,760.66840,ms
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Dugum,30,161574.00000,784.22327,161540.50000,159908.00000,162978.00000,adet
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Sure_A*_Orani,30,3.49055,0.97772,3.42334,1.84602,6.03694,oran
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Yol_m,30,35.87792,0.70743,35.74830,34.46210,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Sure_ms,30,27.84160,35.33152,10.38595,4.49200,119.61430,ms
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Dugum,30,865.66667,1298.77386,179.50000,0.00000,4400.00000,adet
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Sure_A*_Orani,30,0.16750,0.21928,0.07342,0.01275,0.76684,oran
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Yol_m,30,35.87792,0.70743,35.74830,34.46210,37.40320,m
+1,rastgele_harita,D* Lite,24.0,gurultu,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,3.0,engel,,,Sure_ms,29,3.41798,0.98212,3.18700,1.86050,6.12910,ms
+1,rastgele_harita,A*,3.0,engel,,,Dugum,29,864.55172,261.93832,782.00000,494.00000,1597.00000,adet
+1,rastgele_harita,A*,3.0,engel,,,Rota_Bulundu,29,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,3.0,engel,,,Yol_m,29,3.95568,0.33246,3.91420,3.59200,4.76070,m
+1,rastgele_harita,Dijkstra,3.0,engel,,,Sure_ms,29,7.08256,1.42103,7.06600,4.80130,12.81490,ms
+1,rastgele_harita,Dijkstra,3.0,engel,,,Dugum,29,2404.51724,285.39992,2461.00000,1702.00000,2896.00000,adet
+1,rastgele_harita,Dijkstra,3.0,engel,,,Rota_Bulundu,29,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,3.0,engel,,,Sure_A*_Orani,29,2.22627,0.76256,2.22004,0.95616,4.78811,oran
+1,rastgele_harita,Dijkstra,3.0,engel,,,Yol_m,29,3.95568,0.33246,3.91420,3.59200,4.76070,m
+1,rastgele_harita,Dijkstra,3.0,engel,,,Yol_A*_Orani,29,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,3.0,engel,,,Sure_ms,29,13.20023,4.59151,13.30950,3.90010,22.58400,ms
+1,rastgele_harita,D* Lite,3.0,engel,,,Dugum,29,714.24138,285.41081,713.00000,160.00000,1268.00000,adet
+1,rastgele_harita,D* Lite,3.0,engel,,,Rota_Bulundu,29,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,3.0,engel,,,Sure_A*_Orani,29,4.17273,1.87393,4.07072,1.02667,8.53644,oran
+1,rastgele_harita,D* Lite,3.0,engel,,,Yol_m,29,3.95568,0.33246,3.91420,3.59200,4.76070,m
+1,rastgele_harita,D* Lite,3.0,engel,,,Yol_A*_Orani,29,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,6.0,engel,,,Sure_ms,28,11.22455,5.70296,10.08945,5.11870,34.16640,ms
+1,rastgele_harita,A*,6.0,engel,,,Dugum,28,2837.85714,1407.41770,2640.00000,1344.00000,8489.00000,adet
+1,rastgele_harita,A*,6.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,6.0,engel,,,Yol_m,28,8.58078,0.48238,8.47900,7.92250,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,engel,,,Sure_ms,28,29.13401,2.55280,28.63365,23.80580,35.83170,ms
+1,rastgele_harita,Dijkstra,6.0,engel,,,Dugum,28,9877.57143,490.62458,9975.00000,8187.00000,10434.00000,adet
+1,rastgele_harita,Dijkstra,6.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,6.0,engel,,,Sure_A*_Orani,28,3.04294,1.11005,2.82890,0.82362,4.90052,oran
+1,rastgele_harita,Dijkstra,6.0,engel,,,Yol_m,28,8.58078,0.48238,8.47900,7.92250,9.92840,m
+1,rastgele_harita,Dijkstra,6.0,engel,,,Yol_A*_Orani,28,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,6.0,engel,,,Sure_ms,28,17.22206,12.48992,19.22375,1.59370,51.77990,ms
+1,rastgele_harita,D* Lite,6.0,engel,,,Dugum,28,1016.07143,821.09353,1018.50000,89.00000,3380.00000,adet
+1,rastgele_harita,D* Lite,6.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,6.0,engel,,,Sure_A*_Orani,28,1.88098,1.48895,1.74743,0.08119,5.25962,oran
+1,rastgele_harita,D* Lite,6.0,engel,,,Yol_m,28,8.58078,0.48238,8.47900,7.92250,9.92840,m
+1,rastgele_harita,D* Lite,6.0,engel,,,Yol_A*_Orani,28,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,12.0,engel,,,Sure_ms,30,44.57980,14.82968,45.10700,11.27100,77.69900,ms
+1,rastgele_harita,A*,12.0,engel,,,Dugum,30,10910.96667,3591.53683,11034.00000,2902.00000,18606.00000,adet
+1,rastgele_harita,A*,12.0,engel,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,12.0,engel,,,Yol_m,30,17.71694,0.47741,17.69655,16.84720,18.97020,m
+1,rastgele_harita,Dijkstra,12.0,engel,,,Sure_ms,30,122.04031,4.59680,120.98350,117.42330,135.95460,ms
+1,rastgele_harita,Dijkstra,12.0,engel,,,Dugum,30,40457.36667,384.77360,40491.00000,39781.00000,41218.00000,adet
+1,rastgele_harita,Dijkstra,12.0,engel,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,12.0,engel,,,Sure_A*_Orani,30,3.17401,1.66845,2.74172,1.55276,10.59862,oran
+1,rastgele_harita,Dijkstra,12.0,engel,,,Yol_m,30,17.71694,0.47741,17.69655,16.84720,18.97020,m
+1,rastgele_harita,Dijkstra,12.0,engel,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,12.0,engel,,,Sure_ms,30,42.44622,38.61525,37.58275,3.56830,155.63320,ms
+1,rastgele_harita,D* Lite,12.0,engel,,,Dugum,30,2645.06667,2611.85236,2194.50000,89.00000,10479.00000,adet
+1,rastgele_harita,D* Lite,12.0,engel,,,Rota_Bulundu,30,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,12.0,engel,,,Sure_A*_Orani,30,1.16221,1.29200,0.78553,0.07126,5.14155,oran
+1,rastgele_harita,D* Lite,12.0,engel,,,Yol_m,30,17.71694,0.47741,17.69655,16.84720,18.97020,m
+1,rastgele_harita,D* Lite,12.0,engel,,,Yol_A*_Orani,30,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,A*,24.0,engel,,,Sure_ms,28,179.28621,61.76531,170.64285,94.52360,392.10220,ms
+1,rastgele_harita,A*,24.0,engel,,,Dugum,28,37218.85714,9708.00440,37560.50000,21073.00000,62903.00000,adet
+1,rastgele_harita,A*,24.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,A*,24.0,engel,,,Yol_m,28,35.96933,0.68530,35.91650,34.49140,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,engel,,,Sure_ms,28,576.94597,77.48061,559.09770,543.30270,956.57140,ms
+1,rastgele_harita,Dijkstra,24.0,engel,,,Dugum,28,161500.25000,796.88140,161478.00000,159849.00000,162965.00000,adet
+1,rastgele_harita,Dijkstra,24.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,Dijkstra,24.0,engel,,,Sure_A*_Orani,28,3.50246,1.05635,3.29763,1.89526,5.95923,oran
+1,rastgele_harita,Dijkstra,24.0,engel,,,Yol_m,28,35.96933,0.68530,35.91650,34.49140,37.40320,m
+1,rastgele_harita,Dijkstra,24.0,engel,,,Yol_A*_Orani,28,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+1,rastgele_harita,D* Lite,24.0,engel,,,Sure_ms,28,76.40568,77.16385,47.31620,6.12610,330.54730,ms
+1,rastgele_harita,D* Lite,24.0,engel,,,Dugum,28,4097.17857,4607.18344,2032.00000,66.00000,18088.00000,adet
+1,rastgele_harita,D* Lite,24.0,engel,,,Rota_Bulundu,28,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+1,rastgele_harita,D* Lite,24.0,engel,,,Sure_A*_Orani,28,0.48382,0.50438,0.28848,0.02928,1.91227,oran
+1,rastgele_harita,D* Lite,24.0,engel,,,Yol_m,28,35.96933,0.68530,35.91650,34.49140,37.40320,m
+1,rastgele_harita,D* Lite,24.0,engel,,,Yol_A*_Orani,28,1.00000,0.00000,1.00000,1.00000,1.00000,oran
+2,kapanan_gecit,A*,,,,,Basari,5,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+2,kapanan_gecit,A*,,,,,Gorev_Suresi_s,5,55.38000,0.19235,55.30000,55.20000,55.70000,s
+2,kapanan_gecit,A*,,,,,Yurunen_Yol_m,5,3.21100,0.01596,3.21750,3.18540,3.22540,m
+2,kapanan_gecit,A*,,,,,Odometre_Yolu_m,5,3.12140,0.00241,3.12200,3.11800,3.12400,m
+2,kapanan_gecit,A*,,,,,Ilk_Rota_m,5,2.18270,0.00962,2.18680,2.16550,2.18750,m
+2,kapanan_gecit,A*,,,,,Yurunen_Planlanan_Orani,5,1.47114,0.00886,1.47260,1.45670,1.48060,oran
+2,kapanan_gecit,A*,,,,,Ortalama_Hiz_m_s,5,0.05798,0.00026,0.05798,0.05771,0.05833,m/s
+2,kapanan_gecit,A*,,,,,Yeniden_Planlama_Sayisi,5,64.20000,1.30384,64.00000,63.00000,66.00000,adet
+2,kapanan_gecit,A*,,,,,Ilk_Planlama_ms,5,0.63458,0.02142,0.64270,0.59680,0.64740,ms
+2,kapanan_gecit,A*,,,,,Medyan_Planlama_ms,5,0.56446,0.01607,0.55580,0.55160,0.58980,ms
+2,kapanan_gecit,A*,,,,,P95_Planlama_ms,5,1.25628,0.11177,1.22410,1.15810,1.44480,ms
+2,kapanan_gecit,A*,,,,,Maks_Planlama_ms,5,1.57240,0.23693,1.62190,1.31370,1.88420,ms
+2,kapanan_gecit,A*,,,,,Toplam_Planlama_ms,5,37.56092,2.31378,37.26510,35.14550,41.35480,ms
+2,kapanan_gecit,A*,,,,,Medyan_Dugum,5,121.40000,1.81659,122.00000,119.00000,123.00000,adet
+2,kapanan_gecit,A*,,,,,Rotasiz_Planlama_Sayisi,5,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+2,kapanan_gecit,A*,,,,,Rota_Sicramasi_Sayisi,5,1.00000,0.00000,1.00000,1.00000,1.00000,adet
+2,kapanan_gecit,A*,,,,,En_Kucuk_Diz_Payi_m,5,0.01720,0.01062,0.02350,0.00460,0.02640,m
+2,kapanan_gecit,A*,,,,,En_Kucuk_Ayak_Payi_m,5,0.03200,0.01050,0.03860,0.02020,0.04120,m
+2,kapanan_gecit,A*,,,,,En_Kucuk_Merkez_Payi_m,5,0.15606,0.01080,0.16290,0.14380,0.16570,m
+2,kapanan_gecit,A*,,,,,Kutu_Gorulme_s,5,0.10000,0.00000,0.10000,0.10000,0.10000,s
+2,kapanan_gecit,A*,,,,,Yeni_Rota_s,5,0.24000,0.08944,0.20000,0.20000,0.40000,s
+2,kapanan_gecit,A*,,,,,Durma_s,5,1.40000,0.25495,1.40000,1.10000,1.80000,s
+2,kapanan_gecit,A*,,,,,Engel_Ani_Planlama_ms,5,1.41426,0.13846,1.38580,1.24360,1.61660,ms
+2,kapanan_gecit,A*,,,,,Engel_Ani_Dugum,5,348.80000,15.13935,347.00000,337.00000,374.00000,adet
+2,kapanan_gecit,Dijkstra,,,,,Basari,5,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+2,kapanan_gecit,Dijkstra,,,,,Gorev_Suresi_s,5,55.84000,0.18166,55.90000,55.60000,56.00000,s
+2,kapanan_gecit,Dijkstra,,,,,Yurunen_Yol_m,5,3.28014,0.00800,3.27780,3.27310,3.29270,m
+2,kapanan_gecit,Dijkstra,,,,,Odometre_Yolu_m,5,3.22140,0.00152,3.22200,3.21900,3.22300,m
+2,kapanan_gecit,Dijkstra,,,,,Ilk_Rota_m,5,2.18296,0.00937,2.18710,2.16620,2.18740,m
+2,kapanan_gecit,Dijkstra,,,,,Yurunen_Planlanan_Orani,5,1.50262,0.00600,1.50080,1.49650,1.51150,oran
+2,kapanan_gecit,Dijkstra,,,,,Ortalama_Hiz_m_s,5,0.05874,0.00017,0.05880,0.05845,0.05889,m/s
+2,kapanan_gecit,Dijkstra,,,,,Yeniden_Planlama_Sayisi,5,62.60000,2.40832,62.00000,60.00000,66.00000,adet
+2,kapanan_gecit,Dijkstra,,,,,Ilk_Planlama_ms,5,3.81334,0.10255,3.77940,3.70880,3.93610,ms
+2,kapanan_gecit,Dijkstra,,,,,Medyan_Planlama_ms,5,1.88514,0.10607,1.89920,1.76030,2.03780,ms
+2,kapanan_gecit,Dijkstra,,,,,P95_Planlama_ms,5,4.21436,0.61857,3.93610,3.81540,5.29780,ms
+2,kapanan_gecit,Dijkstra,,,,,Maks_Planlama_ms,5,5.88136,1.90544,5.49430,4.04740,8.96450,ms
+2,kapanan_gecit,Dijkstra,,,,,Toplam_Planlama_ms,5,124.23070,14.93155,117.11700,112.69930,149.69070,ms
+2,kapanan_gecit,Dijkstra,,,,,Medyan_Dugum,5,588.40000,32.23624,575.50000,572.00000,646.00000,adet
+2,kapanan_gecit,Dijkstra,,,,,Rotasiz_Planlama_Sayisi,5,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+2,kapanan_gecit,Dijkstra,,,,,Rota_Sicramasi_Sayisi,5,1.00000,0.00000,1.00000,1.00000,1.00000,adet
+2,kapanan_gecit,Dijkstra,,,,,En_Kucuk_Diz_Payi_m,5,0.04790,0.00178,0.04770,0.04550,0.05010,m
+2,kapanan_gecit,Dijkstra,,,,,En_Kucuk_Ayak_Payi_m,5,0.06336,0.00180,0.06320,0.06090,0.06560,m
+2,kapanan_gecit,Dijkstra,,,,,En_Kucuk_Merkez_Payi_m,5,0.18752,0.00192,0.18740,0.18480,0.18980,m
+2,kapanan_gecit,Dijkstra,,,,,Kutu_Gorulme_s,5,0.08000,0.04472,0.10000,0.00000,0.10000,s
+2,kapanan_gecit,Dijkstra,,,,,Yeni_Rota_s,5,0.20000,0.07071,0.20000,0.10000,0.30000,s
+2,kapanan_gecit,Dijkstra,,,,,Durma_s,5,1.52000,0.36332,1.40000,1.20000,2.00000,s
+2,kapanan_gecit,Dijkstra,,,,,Engel_Ani_Planlama_ms,5,4.37578,0.56009,4.52240,3.78080,5.05840,ms
+2,kapanan_gecit,Dijkstra,,,,,Engel_Ani_Dugum,5,1286.80000,17.16683,1283.00000,1263.00000,1308.00000,adet
+2,kapanan_gecit,D* Lite,,,,,Basari,5,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+2,kapanan_gecit,D* Lite,,,,,Gorev_Suresi_s,5,55.84000,0.27928,55.90000,55.50000,56.10000,s
+2,kapanan_gecit,D* Lite,,,,,Yurunen_Yol_m,5,3.27572,0.01930,3.27750,3.24640,3.29420,m
+2,kapanan_gecit,D* Lite,,,,,Odometre_Yolu_m,5,3.22180,0.00130,3.22200,3.22000,3.22300,m
+2,kapanan_gecit,D* Lite,,,,,Ilk_Rota_m,5,2.18272,0.00952,2.18690,2.16570,2.18710,m
+2,kapanan_gecit,D* Lite,,,,,Yurunen_Planlanan_Orani,5,1.50078,0.01133,1.50510,1.48430,1.51340,oran
+2,kapanan_gecit,D* Lite,,,,,Ortalama_Hiz_m_s,5,0.05866,0.00021,0.05867,0.05842,0.05893,m/s
+2,kapanan_gecit,D* Lite,,,,,Yeniden_Planlama_Sayisi,5,64.20000,1.92354,64.00000,62.00000,67.00000,adet
+2,kapanan_gecit,D* Lite,,,,,Ilk_Planlama_ms,5,7.72658,2.24296,6.89030,6.14280,11.63830,ms
+2,kapanan_gecit,D* Lite,,,,,Medyan_Planlama_ms,5,0.85954,0.00796,0.85750,0.85180,0.86970,ms
+2,kapanan_gecit,D* Lite,,,,,P95_Planlama_ms,5,6.41676,0.20470,6.40820,6.22910,6.73440,ms
+2,kapanan_gecit,D* Lite,,,,,Maks_Planlama_ms,5,11.04620,2.02020,11.63830,7.98660,13.42260,ms
+2,kapanan_gecit,D* Lite,,,,,Toplam_Planlama_ms,5,103.56522,5.30556,102.45710,98.33510,110.02860,ms
+2,kapanan_gecit,D* Lite,,,,,Medyan_Dugum,5,0.70000,0.44721,1.00000,0.00000,1.00000,adet
+2,kapanan_gecit,D* Lite,,,,,Rotasiz_Planlama_Sayisi,5,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+2,kapanan_gecit,D* Lite,,,,,Rota_Sicramasi_Sayisi,5,1.00000,0.00000,1.00000,1.00000,1.00000,adet
+2,kapanan_gecit,D* Lite,,,,,En_Kucuk_Diz_Payi_m,5,0.04700,0.00161,0.04770,0.04450,0.04830,m
+2,kapanan_gecit,D* Lite,,,,,En_Kucuk_Ayak_Payi_m,5,0.06238,0.00162,0.06310,0.05980,0.06360,m
+2,kapanan_gecit,D* Lite,,,,,En_Kucuk_Merkez_Payi_m,5,0.18662,0.00159,0.18740,0.18410,0.18780,m
+2,kapanan_gecit,D* Lite,,,,,Kutu_Gorulme_s,5,0.10000,0.00000,0.10000,0.10000,0.10000,s
+2,kapanan_gecit,D* Lite,,,,,Yeni_Rota_s,5,0.20000,0.00000,0.20000,0.20000,0.20000,s
+2,kapanan_gecit,D* Lite,,,,,Durma_s,5,1.70000,0.21213,1.70000,1.50000,2.00000,s
+2,kapanan_gecit,D* Lite,,,,,Engel_Ani_Planlama_ms,5,8.19246,0.20166,8.17380,7.98660,8.47980,ms
+2,kapanan_gecit,D* Lite,,,,,Engel_Ani_Dugum,5,417.60000,11.05893,422.00000,403.00000,431.00000,adet
+2,kapanan_gecit,RRT*,,,,,Basari,5,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+2,kapanan_gecit,RRT*,,,,,Gorev_Suresi_s,5,57.12000,0.21679,57.00000,56.90000,57.40000,s
+2,kapanan_gecit,RRT*,,,,,Yurunen_Yol_m,5,3.25378,0.01685,3.25950,3.22710,3.27110,m
+2,kapanan_gecit,RRT*,,,,,Odometre_Yolu_m,5,3.20200,0.04307,3.22100,3.12500,3.22300,m
+2,kapanan_gecit,RRT*,,,,,Ilk_Rota_m,5,2.03886,0.01132,2.04090,2.02700,2.05530,m
+2,kapanan_gecit,RRT*,,,,,Yurunen_Planlanan_Orani,5,1.59594,0.01595,1.60280,1.57010,1.60930,oran
+2,kapanan_gecit,RRT*,,,,,Ortalama_Hiz_m_s,5,0.05696,0.00019,0.05699,0.05672,0.05723,m/s
+2,kapanan_gecit,RRT*,,,,,Yeniden_Planlama_Sayisi,5,62.60000,1.34164,62.00000,61.00000,64.00000,adet
+2,kapanan_gecit,RRT*,,,,,Ilk_Planlama_ms,5,643.05878,11.24929,646.42380,624.31180,653.72230,ms
+2,kapanan_gecit,RRT*,,,,,Medyan_Planlama_ms,5,452.81780,9.19951,453.09870,441.94880,467.03540,ms
+2,kapanan_gecit,RRT*,,,,,P95_Planlama_ms,5,631.41338,6.56536,629.94700,623.91980,641.96450,ms
+2,kapanan_gecit,RRT*,,,,,Maks_Planlama_ms,5,661.82766,15.83157,656.82550,650.19760,689.53600,ms
+2,kapanan_gecit,RRT*,,,,,Toplam_Planlama_ms,5,29710.67242,652.77853,29866.78830,28889.66880,30371.70880,ms
+2,kapanan_gecit,RRT*,,,,,Medyan_Dugum,5,2109.80000,28.04594,2099.50000,2080.00000,2154.00000,adet
+2,kapanan_gecit,RRT*,,,,,Rotasiz_Planlama_Sayisi,5,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+2,kapanan_gecit,RRT*,,,,,Rota_Sicramasi_Sayisi,5,1.00000,0.00000,1.00000,1.00000,1.00000,adet
+2,kapanan_gecit,RRT*,,,,,En_Kucuk_Diz_Payi_m,5,0.02368,0.01356,0.02220,0.00490,0.04060,m
+2,kapanan_gecit,RRT*,,,,,En_Kucuk_Ayak_Payi_m,5,0.03806,0.01294,0.03590,0.02020,0.05490,m
+2,kapanan_gecit,RRT*,,,,,En_Kucuk_Merkez_Payi_m,5,0.16224,0.01285,0.16030,0.14440,0.17880,m
+2,kapanan_gecit,RRT*,,,,,Kutu_Gorulme_s,5,0.10000,0.00000,0.10000,0.10000,0.10000,s
+2,kapanan_gecit,RRT*,,,,,Yeni_Rota_s,5,0.90000,0.18708,0.80000,0.70000,1.10000,s
+2,kapanan_gecit,RRT*,,,,,Durma_s,5,2.06000,0.58992,2.40000,1.20000,2.60000,s
+2,kapanan_gecit,RRT*,,,,,Engel_Ani_Planlama_ms,5,465.41066,22.30769,460.93610,444.07510,501.16650,ms
+2,kapanan_gecit,RRT*,,,,,Engel_Ani_Dugum,5,2165.40000,35.73933,2152.00000,2133.00000,2217.00000,adet
+2,eski_unutma,A*,,,,,Basari,1,1.00000,,1.00000,1.00000,1.00000,0/1
+2,eski_unutma,A*,,,,,Gorev_Suresi_s,1,140.20000,,140.20000,140.20000,140.20000,s
+2,eski_unutma,A*,,,,,Yurunen_Yol_m,1,5.08720,,5.08720,5.08720,5.08720,m
+2,eski_unutma,A*,,,,,Odometre_Yolu_m,1,4.63500,,4.63500,4.63500,4.63500,m
+2,eski_unutma,A*,,,,,Ilk_Rota_m,1,2.18690,,2.18690,2.18690,2.18690,m
+2,eski_unutma,A*,,,,,Yurunen_Planlanan_Orani,1,2.32620,,2.32620,2.32620,2.32620,oran
+2,eski_unutma,A*,,,,,Ortalama_Hiz_m_s,1,0.03629,,0.03629,0.03629,0.03629,m/s
+2,eski_unutma,A*,,,,,Yeniden_Planlama_Sayisi,1,192.00000,,192.00000,192.00000,192.00000,adet
+2,eski_unutma,A*,,,,,Ilk_Planlama_ms,1,0.62270,,0.62270,0.62270,0.62270,ms
+2,eski_unutma,A*,,,,,Medyan_Planlama_ms,1,0.63080,,0.63080,0.63080,0.63080,ms
+2,eski_unutma,A*,,,,,P95_Planlama_ms,1,1.32140,,1.32140,1.32140,1.32140,ms
+2,eski_unutma,A*,,,,,Maks_Planlama_ms,1,1.94090,,1.94090,1.94090,1.94090,ms
+2,eski_unutma,A*,,,,,Toplam_Planlama_ms,1,140.13790,,140.13790,140.13790,140.13790,ms
+2,eski_unutma,A*,,,,,Medyan_Dugum,1,148.00000,,148.00000,148.00000,148.00000,adet
+2,eski_unutma,A*,,,,,Rotasiz_Planlama_Sayisi,1,0.00000,,0.00000,0.00000,0.00000,adet
+2,eski_unutma,A*,,,,,Rota_Sicramasi_Sayisi,1,16.00000,,16.00000,16.00000,16.00000,adet
+2,eski_unutma,A*,,,,,En_Kucuk_Diz_Payi_m,1,-0.00010,,-0.00010,-0.00010,-0.00010,m
+2,eski_unutma,A*,,,,,En_Kucuk_Ayak_Payi_m,1,-0.00090,,-0.00090,-0.00090,-0.00090,m
+2,eski_unutma,A*,,,,,En_Kucuk_Merkez_Payi_m,1,0.13460,,0.13460,0.13460,0.13460,m
+2,eski_unutma,A*,,,,,Kutu_Gorulme_s,1,0.10000,,0.10000,0.10000,0.10000,s
+2,eski_unutma,A*,,,,,Yeni_Rota_s,1,0.20000,,0.20000,0.20000,0.20000,s
+2,eski_unutma,A*,,,,,Durma_s,1,2.00000,,2.00000,2.00000,2.00000,s
+2,eski_unutma,A*,,,,,Engel_Ani_Planlama_ms,1,1.37670,,1.37670,1.37670,1.37670,ms
+2,eski_unutma,A*,,,,,Engel_Ani_Dugum,1,352.00000,,352.00000,352.00000,352.00000,adet
+2,eski_unutma,Dijkstra,,,,,Basari,1,0.00000,,0.00000,0.00000,0.00000,0/1
+2,eski_unutma,Dijkstra,,,,,Yurunen_Yol_m,1,3.51170,,3.51170,3.51170,3.51170,m
+2,eski_unutma,Dijkstra,,,,,Odometre_Yolu_m,1,1.41000,,1.41000,1.41000,1.41000,m
+2,eski_unutma,Dijkstra,,,,,Ilk_Rota_m,1,2.18700,,2.18700,2.18700,2.18700,m
+2,eski_unutma,Dijkstra,,,,,Yeniden_Planlama_Sayisi,1,269.00000,,269.00000,269.00000,269.00000,adet
+2,eski_unutma,Dijkstra,,,,,Ilk_Planlama_ms,1,3.86090,,3.86090,3.86090,3.86090,ms
+2,eski_unutma,Dijkstra,,,,,Medyan_Planlama_ms,1,3.41290,,3.41290,3.41290,3.41290,ms
+2,eski_unutma,Dijkstra,,,,,P95_Planlama_ms,1,4.48580,,4.48580,4.48580,4.48580,ms
+2,eski_unutma,Dijkstra,,,,,Maks_Planlama_ms,1,5.78400,,5.78400,5.78400,5.78400,ms
+2,eski_unutma,Dijkstra,,,,,Toplam_Planlama_ms,1,782.22220,,782.22220,782.22220,782.22220,ms
+2,eski_unutma,Dijkstra,,,,,Medyan_Dugum,1,1082.00000,,1082.00000,1082.00000,1082.00000,adet
+2,eski_unutma,Dijkstra,,,,,Rotasiz_Planlama_Sayisi,1,0.00000,,0.00000,0.00000,0.00000,adet
+2,eski_unutma,Dijkstra,,,,,Rota_Sicramasi_Sayisi,1,25.00000,,25.00000,25.00000,25.00000,adet
+2,eski_unutma,Dijkstra,,,,,En_Kucuk_Diz_Payi_m,1,-0.00010,,-0.00010,-0.00010,-0.00010,m
+2,eski_unutma,Dijkstra,,,,,En_Kucuk_Ayak_Payi_m,1,0.00150,,0.00150,0.00150,0.00150,m
+2,eski_unutma,Dijkstra,,,,,En_Kucuk_Merkez_Payi_m,1,0.13430,,0.13430,0.13430,0.13430,m
+2,eski_unutma,Dijkstra,,,,,Kutu_Gorulme_s,1,0.10000,,0.10000,0.10000,0.10000,s
+2,eski_unutma,Dijkstra,,,,,Yeni_Rota_s,1,0.20000,,0.20000,0.20000,0.20000,s
+2,eski_unutma,Dijkstra,,,,,Durma_s,1,0.10000,,0.10000,0.10000,0.10000,s
+2,eski_unutma,Dijkstra,,,,,Engel_Ani_Planlama_ms,1,3.77240,,3.77240,3.77240,3.77240,ms
+2,eski_unutma,Dijkstra,,,,,Engel_Ani_Dugum,1,1251.00000,,1251.00000,1251.00000,1251.00000,adet
+2,eski_unutma,D* Lite,,,,,Basari,1,0.00000,,0.00000,0.00000,0.00000,0/1
+2,eski_unutma,D* Lite,,,,,Yurunen_Yol_m,1,3.39370,,3.39370,3.39370,3.39370,m
+2,eski_unutma,D* Lite,,,,,Odometre_Yolu_m,1,2.00900,,2.00900,2.00900,2.00900,m
+2,eski_unutma,D* Lite,,,,,Ilk_Rota_m,1,2.18770,,2.18770,2.18770,2.18770,m
+2,eski_unutma,D* Lite,,,,,Yeniden_Planlama_Sayisi,1,257.00000,,257.00000,257.00000,257.00000,adet
+2,eski_unutma,D* Lite,,,,,Ilk_Planlama_ms,1,7.48320,,7.48320,7.48320,7.48320,ms
+2,eski_unutma,D* Lite,,,,,Medyan_Planlama_ms,1,1.68550,,1.68550,1.68550,1.68550,ms
+2,eski_unutma,D* Lite,,,,,P95_Planlama_ms,1,4.43770,,4.43770,4.43770,4.43770,ms
+2,eski_unutma,D* Lite,,,,,Maks_Planlama_ms,1,12.19760,,12.19760,12.19760,12.19760,ms
+2,eski_unutma,D* Lite,,,,,Toplam_Planlama_ms,1,526.76000,,526.76000,526.76000,526.76000,ms
+2,eski_unutma,D* Lite,,,,,Medyan_Dugum,1,40.00000,,40.00000,40.00000,40.00000,adet
+2,eski_unutma,D* Lite,,,,,Rotasiz_Planlama_Sayisi,1,0.00000,,0.00000,0.00000,0.00000,adet
+2,eski_unutma,D* Lite,,,,,Rota_Sicramasi_Sayisi,1,38.00000,,38.00000,38.00000,38.00000,adet
+2,eski_unutma,D* Lite,,,,,En_Kucuk_Diz_Payi_m,1,-0.00010,,-0.00010,-0.00010,-0.00010,m
+2,eski_unutma,D* Lite,,,,,En_Kucuk_Ayak_Payi_m,1,0.00100,,0.00100,0.00100,0.00100,m
+2,eski_unutma,D* Lite,,,,,En_Kucuk_Merkez_Payi_m,1,0.12580,,0.12580,0.12580,0.12580,m
+2,eski_unutma,D* Lite,,,,,Kutu_Gorulme_s,1,0.10000,,0.10000,0.10000,0.10000,s
+2,eski_unutma,D* Lite,,,,,Yeni_Rota_s,1,0.20000,,0.20000,0.20000,0.20000,s
+2,eski_unutma,D* Lite,,,,,Durma_s,1,0.20000,,0.20000,0.20000,0.20000,s
+2,eski_unutma,D* Lite,,,,,Engel_Ani_Planlama_ms,1,12.19760,,12.19760,12.19760,12.19760,ms
+2,eski_unutma,D* Lite,,,,,Engel_Ani_Dugum,1,368.00000,,368.00000,368.00000,368.00000,adet
+3,normal,A*,,,,,Basari,10,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+3,normal,A*,,,,,Gorev_Suresi_s,10,35.27000,0.32677,35.30000,34.80000,35.80000,s
+3,normal,A*,,,,,Yurunen_Yol_m,10,2.18128,0.01916,2.17915,2.15330,2.21100,m
+3,normal,A*,,,,,Odometre_Yolu_m,10,2.11550,0.00207,2.11500,2.11300,2.12000,m
+3,normal,A*,,,,,Ilk_Rota_m,10,2.18498,0.00677,2.18690,2.16580,2.18850,m
+3,normal,A*,,,,,Yurunen_Planlanan_Orani,10,0.99832,0.01044,0.99660,0.98460,1.01870,oran
+3,normal,A*,,,,,Ortalama_Hiz_m_s,10,0.06185,0.00016,0.06184,0.06156,0.06214,m/s
+3,normal,A*,,,,,Yeniden_Planlama_Sayisi,10,39.90000,0.99443,40.00000,39.00000,42.00000,adet
+3,normal,A*,,,,,Ilk_Planlama_ms,10,0.64927,0.05012,0.65415,0.56680,0.72140,ms
+3,normal,A*,,,,,Medyan_Planlama_ms,10,0.51170,0.02367,0.51815,0.47320,0.54070,ms
+3,normal,A*,,,,,P95_Planlama_ms,10,0.79846,0.15536,0.74750,0.71440,1.23340,ms
+3,normal,A*,,,,,Maks_Planlama_ms,10,0.86509,0.15566,0.83830,0.76410,1.29280,ms
+3,normal,A*,,,,,Toplam_Planlama_ms,10,17.66460,1.36467,17.29095,16.35180,21.30220,ms
+3,normal,A*,,,,,Medyan_Dugum,10,113.00000,2.47207,113.00000,108.50000,116.00000,adet
+3,normal,A*,,,,,Rotasiz_Planlama_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,A*,,,,,Rota_Sicramasi_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,A*,,,,,En_Kucuk_Diz_Payi_m,10,0.02901,0.00912,0.02815,0.00770,0.04030,m
+3,normal,A*,,,,,En_Kucuk_Ayak_Payi_m,10,0.04356,0.00923,0.04200,0.02340,0.05620,m
+3,normal,A*,,,,,En_Kucuk_Merkez_Payi_m,10,0.16742,0.00922,0.16590,0.14690,0.18000,m
+3,normal,Dijkstra,,,,,Basari,10,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+3,normal,Dijkstra,,,,,Gorev_Suresi_s,10,35.99000,0.14491,36.00000,35.70000,36.20000,s
+3,normal,Dijkstra,,,,,Yurunen_Yol_m,10,2.22987,0.00990,2.23240,2.20990,2.23980,m
+3,normal,Dijkstra,,,,,Odometre_Yolu_m,10,2.19530,0.04207,2.21500,2.11500,2.21700,m
+3,normal,Dijkstra,,,,,Ilk_Rota_m,10,2.18743,0.00062,2.18745,2.18680,2.18860,m
+3,normal,Dijkstra,,,,,Yurunen_Planlanan_Orani,10,1.01940,0.00438,1.02035,1.01060,1.02400,oran
+3,normal,Dijkstra,,,,,Ortalama_Hiz_m_s,10,0.06196,0.00023,0.06195,0.06155,0.06222,m/s
+3,normal,Dijkstra,,,,,Yeniden_Planlama_Sayisi,10,40.10000,1.28668,39.50000,39.00000,42.00000,adet
+3,normal,Dijkstra,,,,,Ilk_Planlama_ms,10,4.35507,1.11006,3.86445,3.58960,6.57320,ms
+3,normal,Dijkstra,,,,,Medyan_Planlama_ms,10,1.68056,0.08842,1.67650,1.55340,1.83630,ms
+3,normal,Dijkstra,,,,,P95_Planlama_ms,10,3.53051,0.26807,3.49465,3.22570,3.99150,ms
+3,normal,Dijkstra,,,,,Maks_Planlama_ms,10,4.56789,1.08802,4.01185,3.58960,6.57320,ms
+3,normal,Dijkstra,,,,,Toplam_Planlama_ms,10,69.09056,4.69148,68.31510,63.31260,76.39560,ms
+3,normal,Dijkstra,,,,,Medyan_Dugum,10,554.60000,24.37872,555.50000,521.00000,584.00000,adet
+3,normal,Dijkstra,,,,,Rotasiz_Planlama_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,Dijkstra,,,,,Rota_Sicramasi_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,Dijkstra,,,,,En_Kucuk_Diz_Payi_m,10,0.05066,0.00188,0.05145,0.04720,0.05220,m
+3,normal,Dijkstra,,,,,En_Kucuk_Ayak_Payi_m,10,0.06551,0.00235,0.06570,0.06110,0.06810,m
+3,normal,Dijkstra,,,,,En_Kucuk_Merkez_Payi_m,10,0.18921,0.00241,0.18965,0.18460,0.19160,m
+3,normal,D* Lite,,,,,Basari,10,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+3,normal,D* Lite,,,,,Gorev_Suresi_s,10,36.04000,0.15055,36.05000,35.70000,36.30000,s
+3,normal,D* Lite,,,,,Yurunen_Yol_m,10,2.23031,0.00757,2.23240,2.21320,2.23900,m
+3,normal,D* Lite,,,,,Odometre_Yolu_m,10,2.19590,0.04294,2.21600,2.11200,2.21900,m
+3,normal,D* Lite,,,,,Ilk_Rota_m,10,2.18725,0.00072,2.18690,2.18680,2.18880,m
+3,normal,D* Lite,,,,,Yurunen_Planlanan_Orani,10,1.01969,0.00337,1.02040,1.01210,1.02320,oran
+3,normal,D* Lite,,,,,Ortalama_Hiz_m_s,10,0.06188,0.00016,0.06191,0.06148,0.06203,m/s
+3,normal,D* Lite,,,,,Yeniden_Planlama_Sayisi,10,40.70000,1.63639,40.00000,39.00000,44.00000,adet
+3,normal,D* Lite,,,,,Ilk_Planlama_ms,10,6.23578,0.18179,6.19865,5.96550,6.57280,ms
+3,normal,D* Lite,,,,,Medyan_Planlama_ms,10,0.82091,0.04898,0.83745,0.73220,0.87030,ms
+3,normal,D* Lite,,,,,P95_Planlama_ms,10,6.51109,0.89070,6.21550,5.87020,8.95230,ms
+3,normal,D* Lite,,,,,Maks_Planlama_ms,10,7.56626,1.17383,7.06340,6.79430,9.89620,ms
+3,normal,D* Lite,,,,,Toplam_Planlama_ms,10,68.30246,6.60711,69.15925,59.63500,77.63130,ms
+3,normal,D* Lite,,,,,Medyan_Dugum,10,0.45000,0.68516,0.00000,0.00000,2.00000,adet
+3,normal,D* Lite,,,,,Rotasiz_Planlama_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,D* Lite,,,,,Rota_Sicramasi_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,D* Lite,,,,,En_Kucuk_Diz_Payi_m,10,0.05058,0.00194,0.05110,0.04560,0.05210,m
+3,normal,D* Lite,,,,,En_Kucuk_Ayak_Payi_m,10,0.06534,0.00223,0.06610,0.05990,0.06790,m
+3,normal,D* Lite,,,,,En_Kucuk_Merkez_Payi_m,10,0.18917,0.00217,0.18975,0.18370,0.19140,m
+3,normal,RRT*,,,,,Basari,10,1.00000,0.00000,1.00000,1.00000,1.00000,0/1
+3,normal,RRT*,,,,,Gorev_Suresi_s,10,36.20000,0.31972,36.20000,35.70000,36.70000,s
+3,normal,RRT*,,,,,Yurunen_Yol_m,10,2.18442,0.01057,2.18815,2.16610,2.19610,m
+3,normal,RRT*,,,,,Odometre_Yolu_m,10,2.11400,0.00156,2.11350,2.11300,2.11800,m
+3,normal,RRT*,,,,,Ilk_Rota_m,10,2.03846,0.01509,2.03275,2.02370,2.07240,m
+3,normal,RRT*,,,,,Yurunen_Planlanan_Orani,10,1.07163,0.00802,1.07055,1.05610,1.08340,oran
+3,normal,RRT*,,,,,Ortalama_Hiz_m_s,10,0.06034,0.00038,0.06028,0.05984,0.06079,m/s
+3,normal,RRT*,,,,,Yeniden_Planlama_Sayisi,10,37.30000,0.48305,37.00000,37.00000,38.00000,adet
+3,normal,RRT*,,,,,Ilk_Planlama_ms,10,661.89424,19.32993,659.60415,633.55900,686.36240,ms
+3,normal,RRT*,,,,,Medyan_Planlama_ms,10,503.81540,12.77467,498.60350,491.05040,528.80640,ms
+3,normal,RRT*,,,,,P95_Planlama_ms,10,650.79733,13.41921,647.16280,634.98260,671.17360,ms
+3,normal,RRT*,,,,,Maks_Planlama_ms,10,676.01205,12.13123,679.18635,650.06020,691.04440,ms
+3,normal,RRT*,,,,,Toplam_Planlama_ms,10,18947.57924,342.29366,19007.94220,18347.78990,19450.07960,ms
+3,normal,RRT*,,,,,Medyan_Dugum,10,2437.55000,25.57174,2441.00000,2397.00000,2474.00000,adet
+3,normal,RRT*,,,,,Rotasiz_Planlama_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,RRT*,,,,,Rota_Sicramasi_Sayisi,10,0.00000,0.00000,0.00000,0.00000,0.00000,adet
+3,normal,RRT*,,,,,En_Kucuk_Diz_Payi_m,10,0.03291,0.00609,0.03455,0.01900,0.04000,m
+3,normal,RRT*,,,,,En_Kucuk_Ayak_Payi_m,10,0.04722,0.00606,0.04865,0.03380,0.05380,m
+3,normal,RRT*,,,,,En_Kucuk_Merkez_Payi_m,10,0.17113,0.00615,0.17250,0.15740,0.17800,m
