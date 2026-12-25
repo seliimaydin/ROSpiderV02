@@ -208,11 +208,7 @@ Labirentte A\* 248 s'de hedefe vardı; diğer üçü yeni kodla labirentte denen
 
 Hedeflenen 2 cm her koşuda tutmuyor: A\* bir koşuda 1,5 cm'ye, RRT\* tablodan sonraki bir doğrulama koşusunda 1,6 cm'ye indi. Şişirme payı 0,15 m'de kaldı: 0,05 m'lik hücrelerle 0,20 m pay 0,45 m'lik geçitleri kapatıyor. Labirentte 0,12 m denenmedi, orada 0,25 m kullanılıyor.
 
-### 3. Tekrarlı deneyleri çalıştır ve veriyi topla
-
-- Deneyleri çilek serasında yap. Bir koşu yaklaşık 40 s sürüyor; 4 algoritma × 10 koşu yarım saat civarı eder, labirentte saatler sürerdi.
-- Her algoritmayı aynı koşulda en az 10 kez çalıştıran bir betik yaz. Gazebo’yu arayüzsüz açıp robotu doğuran, walker’ı ve planlayıcıyı başlatıp hedefe varınca kapatan bir betik 19 Aralık testlerinde kullanıldı; repo’ya eklenebilir. Robotu başa almak için her koşuda Gazebo’yu yeniden başlatmak, `/reset_world` servisinden daha güvenilir olabilir.
-- Sonuçları ortalama ± standart sapma olarak raporla. Projenin asıl çıktısı bu adımda çıkıyor.
+### 3. Tekrarlı deneyleri çalıştır ve veriyi topla (25 Aralık'ta yapıldı)
 
 Serada görev süresi dört algoritmada da neredeyse aynı çıkıyor, çünkü süreyi robotun yürüyüş hızı (en fazla 0,075 m/s) belirliyor. Bu yüzden adım üç deneye bölündü.
 
@@ -242,6 +238,29 @@ Serada görev süresi dört algoritmada da neredeyse aynı çıkıyor, çünkü 
 
 - **Bulunan ve düzeltilen hata:** harita, engelin kenarını sıyıran tek bir ışınla engeli siliyordu; robot kapalı geçide dönüp duruyordu. Artık iyi görülmüş bir engel ancak 30 tarama (3 s) boyunca boş görünürse siliniyor (`forget_scans`). Eski davranışla yapılan üç kontrol koşusunun ikisi 180 s'de hedefe varamadı, üçünde de diz tarha değdi.
 - **Açık kalan:** A\* ve RRT\* bazı koşularda tarha 0,5 cm'ye kadar yaklaşıyor. Gerçek robottan önce bu pay artırılmalı.
+
+**Deney 3: normal sera koşuları (25 Aralık'ta yapıldı).** Algoritma başına 10 koşu, her koşuda Gazebo yeniden başlatıldı. 40 koşunun 40'ı hedefe vardı, tarhlara temas olmadı. Ortalama ± standart sapma:
+
+| | A\* | Dijkstra | D\* Lite | RRT\* |
+| --- | --- | --- | --- | --- |
+| Görev süresi | 35,3 ± 0,3 s | 36,0 ± 0,1 s | 36,0 ± 0,2 s | 36,2 ± 0,3 s |
+| Gerçekte yürünen yol | 2,18 ± 0,02 m | 2,23 ± 0,01 m | 2,23 ± 0,01 m | 2,19 ± 0,01 m |
+| Medyan planlama | 0,51 ± 0,02 ms | 1,68 ± 0,09 ms | 0,82 ± 0,05 ms | 504 ± 13 ms |
+| Koşudaki en uzun planlama | 0,9 ± 0,2 ms | 4,6 ± 1,1 ms | 7,6 ± 1,2 ms | 676 ± 12 ms |
+| En küçük diz mesafesi | 2,9 ± 0,9 cm | 5,1 ± 0,2 cm | 5,1 ± 0,2 cm | 3,3 ± 0,6 cm |
+| En küçük diz mesafesi, en kötü koşu | 0,8 cm | 4,7 cm | 4,6 cm | 1,9 cm |
+
+Dijkstra ve D\* Lite'ın tarhlardan daha uzak geçmesi algoritma üstünlüğü sayılmamalı: üç ızgara algoritması aynı uzunlukta rota arıyor ve büyük olasılıkla eşit rotalar arasından farklısını seçiyor.
+
+**Üç deneyin ortak sonucu:**
+
+- Bu boyuttaki bir serada algoritma seçimi görev süresini neredeyse değiştirmiyor (en çok 0,9 s fark).
+- **A\*** bu sera için en uygunu: planlaması en hızlı, kodu basit. Zayıf yanı tarhlara yakın geçmesi.
+- **D\* Lite** büyük alanda öne geçiyor: robot ilerlerken yeniden planlaması 24 m'lik haritada A\*'dan yaklaşık 15 kat hızlı.
+- **Dijkstra** A\* ile aynı uzunlukta rotayı yaklaşık 3 kat sürede buluyor; karşılaştırma tabanı olarak yararlı.
+- **RRT\*** bu iş için uygun değil: planlaması yaklaşık 1.000 kat uzun, görev süresinde kazancı yok.
+
+Deneylerin sınırı: 1. deneydeki haritalar rastgele, gerçek bir seranın düzeninde değil. Süreler Python koduna ait; başka bir dilde ya da işlemcide değişir. Labirent bu deneylere girmedi.
 
 Ham sonuçlar `src/hexapod_controller/sonuclar/` klasöründe.
 
