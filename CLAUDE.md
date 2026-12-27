@@ -46,7 +46,7 @@ The test: Every changed line should trace directly to the user's request.
 
 **Define success criteria. Loop until verified.**
 
-Transform tasks into verifiable goals, using the project's checks (Serena memory `task_completion`). The repo has no test suite or CI; do not set one up unless asked. When pure logic changes (path search cores, `world_to_grid`, IK math), a small pytest on a toy grid that needs no Gazebo is welcome: put it in `src/hexapod_controller/test/`.
+Transform tasks into verifiable goals, using the project's checks (Serena memory `task_completion`). CI runs `colcon build` and pytest on every PR. When pure logic changes (path search cores, `world_to_grid`, IK math), a small pytest on a toy grid that needs no Gazebo is welcome: put it in `src/hexapod_controller/test/`.
 - "Fix the walker" → "Robot reaches the goal in the sim, where it failed before"
 - "Fix a path search bug" → "A small pytest reproduces it on a toy grid, then passes"
 - "Change a planner" → "pytest passes and a greenhouse sim run reaches (0.3, -0.6) with a `gorev_<user>.csv` row appended"

@@ -1,0 +1,40 @@
+# Her PR'da ve main'e her birleştirmede: tüm paketleri derler, testleri koşar.
+# Gazebo açmaz; robotun simülasyondaki davranışı elle denenir.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container: ros:humble
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # Yalnızca derleme ve test için gerekenler (Gazebo ve Nav2 gerekmiyor).
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            python3-numpy python3-pytest \
+            ros-humble-dynamixel-sdk ros-humble-tf2-geometry-msgs
+
+      - name: Build
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --symlink-install --event-handlers console_direct+
+
+      - name: Test
+        run: |
+          source /opt/ros/humble/setup.bash
+          python3 -m pytest src/hexapod_controller/test

@@ -134,6 +134,8 @@ Varsayılan değerlerle robot en fazla **0,075 m/s** ileri gider ve **0,50 rad/s
 python3 -m pytest src/hexapod_controller/test
 ```
 
+GitHub da her PR'da tüm paketleri derler ve bu testleri çalıştırır; sonuç PR sayfasında yeşil tik ya da kırmızı çarpı olarak görünür (ayarı: `.github/workflows/ci.yml`). Gazebo'yu açmaz, bu yüzden robotun yürüyüşünü yine simülasyonda deneyin.
+
 ### Terminal 3: Planner
 
 ```bash
