@@ -1,6 +1,6 @@
 # ROSpiderV02 Proje İnceleme Raporu
 
-Son güncelleme: 25 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
+Son güncelleme: 28 Aralık 2026. Bu rapor repo'da tutulur ve diğer değişiklikler gibi dal + PR ile güncellenir.
 
 ## Özet
 
@@ -16,7 +16,7 @@ En önemli beş bulgu:
 2. **"D* Lite" aslında hedeften başlayan bir A*.\*\* Her yeniden planlamada sıfırdan arıyor. D\* Lite'ı tanımlayan artımlı onarım (rhs değerleri, km anahtarı) yok. Raporda ya da sunumda bu adla anılması yanıltıcı olur. (25 Aralık'ta düzeldi: artımlı D\* Lite yazıldı, ayrıntı 2. adımda.)
 3. **Eski ortak CSV'deki 3.924 satırın 1.304'ü (%33) sıfır uzunluklu rota.** Bu satırlarda planlayıcı yol bulamamış. Dijkstra satırlarının yarısı (681 / 1.368) böyle.
 4. **Gerçek robot tarafı basılan robota uymuyor.** C++ düğüm (`hexapod_controller_node`) açılışta çöküyor, çünkü aynı parametre aynı düğümde birden fazla kez declare ediliyor. Servo sürücüsü Dynamixel SDK ile yazılmış, oysa robot MG90S servo kullanıyor. IK parametreleri (`hexapod.yaml`: coxa 0,059 / femur 0,108 / tibia 0,088 m) yeni bacak ölçüleriyle (0,030 / 0,045 / 0,073 m) uyuşmuyor. Simülasyonu etkilemez, ama gerçek donanıma geçişi engeller.
-5. **Repo'nun önemli bir kısmı ROS 1'den kalma ya da kullanılmıyor.** Bunlar `hexapod_bringup`, `hexapod_navigation`, `hexapod_control`, iki video ve projeyle ilgisiz üç doküman (`x1–x3.md`). Simülasyonun gerçekten kullandığı kısım küçük: 1 başlatma betiği, 1 robot modeli, `walker.py` ve 4 planlayıcı.
+5. **Repo'nun önemli bir kısmı ROS 1'den kalmaydı ya da kullanılmıyordu (28 Aralık'ta temizlendi, ayrıntı 4. adımda).** Bunlar `hexapod_bringup`, `hexapod_navigation`, `hexapod_control`, eski robot modelleri ve projeyle ilgisiz üç doküman (`x1–x3.md`; bunlar duruyor). Simülasyonun gerçekten kullandığı kısım küçük: 1 başlatma betiği, 1 robot modeli, `walker.py` ve 4 planlayıcı.
 
 ## Mimari
 
@@ -38,18 +38,15 @@ Planlayıcı lidar ve gerçek konumla haritasını güncelliyor, `/cmd_vel` ile 
 
 ## Paketler ve bileşenler
 
-Sekiz ROS paketinden yalnızca üçü simülasyon akışında kullanılıyor. Diğerleri, projenin türetildiği ROS 1 hexapod kod tabanından yarım taşınmış durumda (`hexapod_controller/package.xml` içinde hâlâ Kevin Ochs bakımcı olarak yazılı).
+Beş ROS paketinden üçü simülasyon akışında kullanılıyor. Diğer ikisi, projenin türetildiği ROS 1 hexapod kod tabanından yarım taşınmış durumda (`hexapod_controller/package.xml` içinde hâlâ Kevin Ochs bakımcı olarak yazılı).
 
 | Paket | İçerik | Simülasyonda kullanılıyor mu | Durum |
 | --- | --- | --- | --- |
 | `hexapod_controller` | `walker.py`, 4 planlayıcı, `odom_brute_force.py`, C++ IK / yürüyüş / servo sürücüsü | Python dosyaları evet | C++ düğüm yalnızca gerçek robot için; açılışta çöküyor ve Dynamixel servolara göre yazılmış |
-| `hexapod_description` | Robot modeli (`hexapod_model.xacro`), mwilmar baskı mesh'leri (CC BY), eski PhantomX mesh'leri, parametre YAML'ları | Evet, yalnızca `hexapod_model.xacro` | `phantomX_model`, `razbot_model`, `hexapod.urdf.xacro` kullanılmıyor. phantomX\_model hâlâ position arayüzünü kullanıyor, ortak kontrolcü YAML'ı ile uyuşmuyor |
+| `hexapod_description` | Robot modeli (`hexapod_model.xacro`), mwilmar baskı mesh'leri (CC BY), parametre YAML'ları | Evet, `hexapod_model.xacro` | Tek robot modeli bu; eskileri 28 Aralık'ta silindi. Parametre YAML'ları simülasyonda kullanılmıyor |
 | `hexapod_gazebo` | `greenhouse.world` (varsayılan), `maze.world`, `phantomx_control.yaml` (JointTrajectoryController ve servo PID kazançları), Python launch dosyaları. Dünyalarda ODE "world" çözücüsü ayarlı | Dünya ve YAML evet | Buradaki launch dosyaları eski ve kullanılmıyor (güncel olan `hexapod_controller` içindeki `sim.launch.py`). Robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor; yeni modelde robot ayakta duramıyor |
 | `hexapod_msgs` | 6 özel mesaj (`LegsJoints`, `FeetPositions` vb.) | Hayır | C++ düğüm ve teleop için gerekli |
 | `hexapod_teleop_joystick` | Joystick'ten `/cmd_vel` üreten C++ düğüm | Hayır | Derleniyor, test edilmemiş |
-| `hexapod_control` | `controllers.yaml` (ament\_python) | Hayır | Eklem adları modelle uyuşmuyor (`right_front_coxa_joint` ↔ `coxa_joint_RF`) |
-| `hexapod_bringup` | Gerçek robot launch dosyaları, EKF ayarı | Hayır | `.launch` uzantılı Python dosyaları; var olmayan `hexapod_sound` paketine bağımlı |
-| `hexapod_navigation` | Nav2 costmap ve planner ayarları | Hayır | `move_base.launch` var olmayan `nav2_planner_params.yaml`'ı arıyor; `map.yaml`'ın `map.pgm` dosyası yok |
 
 ### Robot modeli: Golem (mwilmar gövdesi)
 
@@ -147,12 +144,10 @@ Simülasyon yolu yeni modelle de çalışıyor. Gerçek robot tarafı ise şu ha
 | Yüksek | `NUMBER_OF_LEGS` üç sınıfta, `COXA_TO_CENTER_X/Y` iki sınıfta aynı düğüme declare ediliyor | `control.cpp:15`, `gait.cpp:17`, `ik.cpp:19` | `ParameterAlreadyDeclaredException`: gerçek robot düğümü açılışta çöker |
 | Yüksek | `MASTER_LOOP_RATE` ve `BODY_MAX_PITCH/YAW` gibi alanlar hiç okunmuyor | `include/control.h:48`, `hexapod_controller.cpp` | Döngü hızı tanımsız bir değerle başlar |
 | Yüksek | C++ servo sürücüsü Dynamixel SDK ile yazılmış; IK parametreleri eski bacak ölçülerinde | servo\_driver.cpp, hexapod\_description/params/hexapod.yaml | Basılan robotun MG90S servolarını süremez; IK yanlış ayak konumu hesaplar |
-| Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları, `setup.py` | Açıklama "ROS 2 Jazzy" diyor, `hexapod_sound` yok, `maintainer root@todo.todo` |
+| Orta | Eksik ya da yanlış bağımlılık bildirimleri | `package.xml` dosyaları | `hexapod_controller` açıklaması "ROS 2 Jazzy" diyor; bakımcı hâlâ Kevin Ochs yazıyor |
 | Orta | hexapod\_gazebo launch dosyaları robotu 0,15–0,2 m'den doğuruyor ve duruş komutu göndermiyor | hexapod\_gazebo.launch.py, hexapod\_world.launch.py | Yeni modelde robot ayakta duramıyor; `sim.launch.py` ve `start_golem.sh` çalışıyor |
-| Düşük | Lint yok; derleme ve testler her PR'da otomatik çalışıyor | Tüm repo | CI 8 paketi derleyip 71 pytest'i (6 yürüyüş, 65 planlayıcı) koşuyor; Gazebo açmıyor, robotun yürüyüşü hâlâ elle deneniyor |
+| Düşük | Lint yok; derleme ve testler her PR'da otomatik çalışıyor | Tüm repo | CI 5 paketi derleyip 71 pytest'i (6 yürüyüş, 65 planlayıcı) koşuyor; Gazebo açmıyor, robotun yürüyüşü hâlâ elle deneniyor |
 | Düşük | Alternatif başlatma betiği sabit `sleep` (toplam 12 s) ile bekliyor, `pkill -9 robot_state_publisher` çalıştırıyor, NVIDIA değişkenlerini her makinede zorla ayarlıyor | `start_golem.sh` | Yavaş makinede yarış durumu; NVIDIA olmayan makinede `gzclient` sorunu çıkabilir. NVIDIA sürücüsü yüklü değilse ya da konteyner eski sürücü kütüphaneleriyle açıksa Gazebo açılmıyor (GLX hatası) |
-| Düşük | `src/` altında ikili dosyalar: 2 video (4,8 MB), TF ağacı PDF'i | `src/*.mp4`, `src/*.pdf` | Repo şişiyor; kaynak klasöründe yerleri yok |
-| Düşük | Kullanılmayan kod ve kopyalar: 3 ek robot modeli, `hexapod_control`, iki `verify_venv.sh` (1 satır farkla), ortak YAML ile artık uyuşmayan phantomX\_model | Çeşitli | Yeni gelen biri neyin geçerli olduğunu anlayamaz |
 | Düşük | Lidar yerden \~0,45 m yüksekte; seradaki 20 cm’lik tarhları üstlerindeki görünmez 0,7 m’lik kutu sayesinde görüyor | hexapod\_model.xacro | Gerçekte alçak bir engel haritaya girmez; engel algılama simülasyonda gerçek robottan iyimser |
 
 Olumlu yanları da var. Kurulum, distrobox ile Ubuntu 24.04'te tek betikle yapılabiliyor. Rehberler hata giderme tablolarıyla birlikte güncel. Kişiye özel CSV dosyaları git çakışmalarını önlüyor. `walker.py`'deki tripod bacak grupları kontrolcünün eklem sırasıyla doğru eşleşiyor. Yürüyüş hesabı ROS’tan bağımsız ve testli olduğu için gerçek robota taşınabilir.
@@ -268,8 +263,8 @@ Ham sonuçlar `src/hexapod_controller/sonuclar/` klasöründe.
 Çalışan bir sistemi veri toplanmadan yeniden yapılandırmak risk taşıyor; bu yüzden bu adım sonra geliyor.
 
 - Ortak iskelet `planner_base.py` dosyasına taşındı (2. adımda yapıldı).
-- **Tek komutla başlatma (25 Aralık'ta yapıldı).** `walker.py` ve planlayıcılar paketle kuruluyor (`ros2 run` ile çalışıyor), `sim.launch.py` hepsini başlatıyor. Bir adım hata verirse, Ctrl+C yapılırsa ya da Gazebo penceresi kapatılırsa hepsi kapanıyor. `hexapod_gazebo` içindeki eski launch dosyalarına gerek kalmadı; aşağıdaki temizlikte silinebilir.
-- Kullanılmayan dosyaları sil ya da `legacy/` altına taşı: `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, ek robot modelleri (`phantomX_model` dahil), x1–x3.md, videolar, ikinci `verify_venv.sh`.
+- **Tek komutla başlatma (25 Aralık'ta yapıldı).** `walker.py` ve planlayıcılar paketle kuruluyor (`ros2 run` ile çalışıyor), `sim.launch.py` hepsini başlatıyor. Bir adım hata verirse, Ctrl+C yapılırsa ya da Gazebo penceresi kapatılırsa hepsi kapanıyor. `hexapod_gazebo` içindeki eski launch dosyalarına gerek kalmadı; şimdilik duruyorlar.
+- **Temizlik (28 Aralık'ta yapıldı).** `hexapod_control`, `hexapod_bringup`, `hexapod_navigation`, üç eski robot modeli (`phantomX_model`, `razbot_model`, `hexapod.urdf.xacro`), TF ağacı PDF'i ve ikinci `verify_venv.sh` silindi. Videolar `videolar/` klasörüne taşındı. Bilerek bırakılanlar: `x1–x3.md`, `hexapod_gazebo` içindeki eski launch dosyaları, `odom_brute_force.py`.
 - C++ yürüyüş/IK/servo düğümünü (hexapod\_controller\_node) de legacy/ altına taşı. Gerçek robot planında yürüyüş ve IK mikrodenetleyicide çalışacak; bu düğüm artık o yolun üstünde değil. Parametre çakışması ve Dynamixel sürücüsü sorunları onunla birlikte kapanır.
 - `package.xml` bağımlılıklarını ve açıklamalarını düzelt. Uzak sunucudaki birleşmiş `docs/remove-branch-protection` dalını sil.
 - **Otomatik derleme ve test (28 Aralık'ta yapıldı).** GitHub Actions her PR'da `colcon build` ve 71 pytest'i çalıştırıyor (`.github/workflows/ci.yml`).

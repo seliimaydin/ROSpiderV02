@@ -180,7 +180,7 @@ test(planners): add A* maze trial results
 
 * `build/`, `install/`, `log/` klasörleri: Her kişi kendisi derler. Bu klasörler zaten `.gitignore` içinde.
 * Başka bir kişinin CSV sonuç dosyası.
-* Büyük video ve kayıt dosyaları (ör. `.mp4`, rosbag). GitHub 100 MB üzerindeki dosyaları reddeder, daha küçükleri de repo'yu şişirir. Bunları Drive gibi bir yerde paylaşın.
+* Büyük video ve kayıt dosyaları (ör. rosbag). GitHub 100 MB üzerindeki dosyaları reddeder, daha küçükleri de repo'yu şişirir. Bunları Drive gibi bir yerde paylaşın. Kısa proje videoları (birkaç MB) `videolar/` klasörüne konur.
 
 ---
 
