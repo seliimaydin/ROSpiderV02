@@ -1,6 +1,6 @@
 # Task completion
 
-No test suite/CI/lint. Verify inside the container:
+CI (`.github/workflows/ci.yml`, GitHub Actions) runs `colcon build` on all packages and pytest on every PR and every push to `main`; no lint, no Gazebo. A new build or test dependency must be added to its apt list. CI does not replace the checks below; verify inside the container:
 1. C++/xacro/launch/yaml/msg changed → `colcon build --symlink-install` must succeed (check affected pkgs), then `source install/setup.bash`.
 2. xacro changed → `xacro src/hexapod_description/urdf/hexapod_model.xacro > /dev/null` parses.
 3. Python planner/walker changed → at least `python3 -m py_compile <file>`; behaviour check = run the 3-terminal sim (`mem:suggested_commands`) and confirm robot reaches the goal ((0.3,-0.6) in the greenhouse) and CSV row is appended.
